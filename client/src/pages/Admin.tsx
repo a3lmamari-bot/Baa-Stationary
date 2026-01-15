@@ -134,6 +134,7 @@ export default function Admin() {
   const [userSearch, setUserSearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
   const [reviewSearch, setReviewSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("sales");
 
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
     queryKey: ["/api/admin/stats"],
@@ -529,7 +530,11 @@ export default function Admin() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card data-testid="card-stat-revenue">
+        <Card 
+          data-testid="card-stat-revenue" 
+          className="cursor-pointer hover-elevate transition-all"
+          onClick={() => setActiveTab("revenue")}
+        >
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               {isRTL ? "إجمالي الإيرادات" : "Total Revenue"}
@@ -545,7 +550,11 @@ export default function Admin() {
           </CardContent>
         </Card>
 
-        <Card data-testid="card-stat-orders">
+        <Card 
+          data-testid="card-stat-orders"
+          className="cursor-pointer hover-elevate transition-all"
+          onClick={() => setActiveTab("orders")}
+        >
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               {isRTL ? "الطلبات" : "Orders"}
@@ -561,7 +570,11 @@ export default function Admin() {
           </CardContent>
         </Card>
 
-        <Card data-testid="card-stat-customers">
+        <Card 
+          data-testid="card-stat-customers"
+          className="cursor-pointer hover-elevate transition-all"
+          onClick={() => setActiveTab("customers")}
+        >
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               {isRTL ? "العملاء" : "Customers"}
@@ -577,7 +590,11 @@ export default function Admin() {
           </CardContent>
         </Card>
 
-        <Card data-testid="card-stat-products">
+        <Card 
+          data-testid="card-stat-products"
+          className="cursor-pointer hover-elevate transition-all"
+          onClick={() => setActiveTab("products")}
+        >
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
               {isRTL ? "المنتجات" : "Products"}
@@ -594,7 +611,7 @@ export default function Admin() {
         </Card>
       </div>
 
-      <Tabs defaultValue="sales" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className={`flex-wrap h-auto gap-1 tabs-scroll w-full ${isRTL ? "justify-end" : "justify-start"}`}>
           <TabsTrigger value="sales" data-testid="tab-sales">
             <BarChart3 className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
