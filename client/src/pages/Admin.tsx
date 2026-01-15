@@ -60,6 +60,16 @@ interface Customer {
   createdAt: Date | null;
 }
 
+interface Product {
+  id: string;
+  nameEn: string;
+  nameAr: string;
+  price: string;
+  category: string;
+  inStock: boolean | null;
+  featured: boolean | null;
+}
+
 export default function Admin() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const { language, t } = useLanguage();
@@ -92,6 +102,11 @@ export default function Admin() {
     enabled: isAuthenticated,
   });
 
+  const { data: allProducts, isLoading: productsLoading } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+    enabled: isAuthenticated,
+  });
+
   const toggleAdminMutation = useMutation({
     mutationFn: async (userId: string) => {
       return apiRequest(`/api/admin/users/${userId}/toggle-admin`, { method: "PATCH" });
@@ -118,6 +133,26 @@ export default function Admin() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
       toast({ title: isRTL ? "تم تحديث حالة الطلب" : "Order status updated" });
+    }
+  });
+
+  const toggleStockMutation = useMutation({
+    mutationFn: async ({ productId, inStock }: { productId: string; inStock: boolean }) => {
+      return apiRequest(`/api/admin/products/${productId}`, { 
+        method: "PATCH",
+        body: JSON.stringify({ inStock })
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      toast({ title: isRTL ? "تم تحديث حالة المخزون" : "Stock status updated" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في تحديث المخزون" : "Failed to update stock", 
+        variant: "destructive" 
+      });
     }
   });
 
@@ -286,6 +321,10 @@ export default function Admin() {
           <TabsTrigger value="customers" data-testid="tab-customers">
             <Users className="h-4 w-4 mr-2" />
             {isRTL ? "العملاء" : "Customers"}
+          </TabsTrigger>
+          <TabsTrigger value="products" data-testid="tab-products">
+            <Package className="h-4 w-4 mr-2" />
+            {isRTL ? "المنتجات" : "Products"}
           </TabsTrigger>
         </TabsList>
 
@@ -518,6 +557,75 @@ export default function Admin() {
               ) : (
                 <p className="text-center text-muted-foreground py-8">
                   {isRTL ? "لا يوجد عملاء بعد" : "No customers yet"}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="products">
+          <Card>
+            <CardHeader>
+              <CardTitle>{isRTL ? "إدارة المنتجات" : "Product Management"}</CardTitle>
+              <CardDescription>
+                {isRTL ? "تحكم في حالة المخزون للمنتجات" : "Control stock status for products"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {productsLoading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-16" />
+                  ))}
+                </div>
+              ) : allProducts && allProducts.length > 0 ? (
+                <div className="space-y-4">
+                  {allProducts.map((product) => (
+                    <div
+                      key={product.id}
+                      className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4"
+                      data-testid={`row-product-${product.id}`}
+                    >
+                      <div>
+                        <p className="font-medium">
+                          {isRTL ? product.nameAr : product.nameEn}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          ${parseFloat(product.price).toFixed(2)} • {product.category}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Badge 
+                          variant={product.inStock ? "default" : "destructive"}
+                          className="gap-1"
+                        >
+                          {product.inStock 
+                            ? (isRTL ? "متوفر" : "In Stock")
+                            : (isRTL ? "نفذ المخزون" : "Out of Stock")
+                          }
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant={product.inStock ? "destructive" : "default"}
+                          onClick={() => toggleStockMutation.mutate({ 
+                            productId: product.id, 
+                            inStock: !product.inStock 
+                          })}
+                          disabled={toggleStockMutation.isPending}
+                          data-testid={`button-toggle-stock-${product.id}`}
+                        >
+                          {product.inStock 
+                            ? (isRTL ? "إخراج من المخزون" : "Mark Out of Stock")
+                            : (isRTL ? "إضافة للمخزون" : "Mark In Stock")
+                          }
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-muted-foreground py-8">
+                  {isRTL ? "لا توجد منتجات" : "No products found"}
                 </p>
               )}
             </CardContent>
