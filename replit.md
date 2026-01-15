@@ -82,6 +82,7 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 ## API Endpoints
 - `GET /api/products` - All products
 - `GET /api/products/featured` - Featured products
+- `GET /api/products/best-sellers` - Top 8 best-selling products based on order data
 - `GET /api/products/:id` - Single product
 - `GET /api/categories` - All categories
 - `GET /api/reviews/featured` - Random approved reviews
@@ -122,6 +123,14 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added Best Sellers Section and Admin Search
+  - New best sellers section on homepage based on actual purchase data
+  - Analyzes order items to calculate top-selling products
+  - Falls back to display regular products if no sales data
+  - Added search bars for users and customers in admin dashboard
+  - Real-time filtering for faster admin management
+  - Added GET /api/products/best-sellers endpoint
+
 - January 15, 2026: Added Delete Buttons and Enhanced Revenue Timestamps
   - Delete button for orders in Orders tab with confirmation dialog
   - Delete button for customers in Customers tab with confirmation dialog
