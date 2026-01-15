@@ -367,6 +367,26 @@ export async function registerRoutes(
       res.status(500).json({ error: "Failed to update order status" });
     }
   });
+
+  // Delete order (admin)
+  app.delete("/api/admin/orders/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteOrder(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete order" });
+    }
+  });
+
+  // Delete customer (admin)
+  app.delete("/api/admin/customers/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteCustomer(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete customer" });
+    }
+  });
   
   // Get all users (admin)
   app.get("/api/admin/users", isAuthenticated, isAdmin, async (req, res) => {

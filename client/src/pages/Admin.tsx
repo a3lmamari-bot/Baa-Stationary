@@ -321,6 +321,42 @@ export default function Admin() {
     reorderCategoriesMutation.mutate(newOrder.map(c => c.id));
   };
 
+  const deleteOrderMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return apiRequest("DELETE", `/api/admin/orders/${orderId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders-detailed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/revenue-detailed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      toast({ title: isRTL ? "تم حذف الطلب" : "Order deleted" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في حذف الطلب" : "Failed to delete order", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const deleteCustomerMutation = useMutation({
+    mutationFn: async (customerId: string) => {
+      return apiRequest("DELETE", `/api/admin/customers/${customerId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/customers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      toast({ title: isRTL ? "تم حذف العميل" : "Customer deleted" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في حذف العميل" : "Failed to delete customer", 
+        variant: "destructive" 
+      });
+    }
+  });
+
   if (authLoading) {
     return (
       <div className="container mx-auto py-8 px-4" dir={isRTL ? "rtl" : "ltr"}>
@@ -589,9 +625,12 @@ export default function Admin() {
                           <p className="text-sm text-muted-foreground">
                             {detail.orderDate 
                               ? new Date(detail.orderDate).toLocaleDateString(isRTL ? "ar" : "en", {
+                                  weekday: 'long',
                                   year: 'numeric',
                                   month: 'long',
-                                  day: 'numeric'
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
                                 })
                               : (isRTL ? "تاريخ غير معروف" : "Unknown date")
                             }
@@ -788,6 +827,19 @@ export default function Admin() {
                           >
                             {isRTL ? "إتمام" : "Complete"}
                           </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              if (window.confirm(isRTL ? "هل أنت متأكد من حذف هذا الطلب؟" : "Are you sure you want to delete this order?")) {
+                                deleteOrderMutation.mutate(order.id);
+                              }
+                            }}
+                            disabled={deleteOrderMutation.isPending}
+                            data-testid={`button-delete-order-${order.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
                     );
@@ -898,13 +950,28 @@ export default function Admin() {
                         <p className="font-medium">{customer.name || customer.email}</p>
                         <p className="text-sm text-muted-foreground">{customer.email}</p>
                       </div>
-                      <div className="text-right text-sm text-muted-foreground">
-                        {customer.country && (
-                          <p>{customer.country}</p>
-                        )}
-                        {customer.phone && (
-                          <p>{customer.phone}</p>
-                        )}
+                      <div className="flex items-center gap-4">
+                        <div className="text-right text-sm text-muted-foreground">
+                          {customer.country && (
+                            <p>{customer.country}</p>
+                          )}
+                          {customer.phone && (
+                            <p>{customer.phone}</p>
+                          )}
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => {
+                            if (window.confirm(isRTL ? "هل أنت متأكد من حذف هذا العميل؟" : "Are you sure you want to delete this customer?")) {
+                              deleteCustomerMutation.mutate(customer.id);
+                            }
+                          }}
+                          disabled={deleteCustomerMutation.isPending}
+                          data-testid={`button-delete-customer-${customer.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
                   ))}
