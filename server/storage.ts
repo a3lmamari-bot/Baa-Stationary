@@ -44,7 +44,10 @@ export interface IStorage {
   getReview(id: string): Promise<Review | undefined>;
   getReviewsByProduct(productId: string): Promise<Review[]>;
   getFeaturedReviews(): Promise<Review[]>;
+  getAllReviews(): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
+  updateReview(id: string, data: Partial<InsertReview & { approved: boolean }>): Promise<Review | undefined>;
+  deleteReview(id: string): Promise<void>;
   approveReview(id: string): Promise<void>;
   getProductAverageRating(productId: string): Promise<{ average: number; count: number }>;
   
@@ -253,9 +256,22 @@ export class DatabaseStorage implements IStorage {
       .limit(6);
   }
 
+  async getAllReviews(): Promise<Review[]> {
+    return db.select().from(reviews).orderBy(desc(reviews.createdAt));
+  }
+
   async createReview(review: InsertReview): Promise<Review> {
     const [created] = await db.insert(reviews).values(review).returning();
     return created;
+  }
+
+  async updateReview(id: string, data: Partial<InsertReview & { approved: boolean }>): Promise<Review | undefined> {
+    const [updated] = await db.update(reviews).set(data).where(eq(reviews.id, id)).returning();
+    return updated;
+  }
+
+  async deleteReview(id: string): Promise<void> {
+    await db.delete(reviews).where(eq(reviews.id, id));
   }
 
   async approveReview(id: string): Promise<void> {

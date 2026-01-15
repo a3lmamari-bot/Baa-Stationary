@@ -27,7 +27,9 @@ import {
   Layers,
   ChevronUp,
   ChevronDown,
-  Search
+  Search,
+  MessageSquare,
+  Check
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -111,6 +113,17 @@ interface Category {
   sortOrder: number | null;
 }
 
+interface Review {
+  id: string;
+  productId: string;
+  customerId: string | null;
+  customerName: string;
+  rating: number;
+  comment: string | null;
+  approved: boolean | null;
+  createdAt: Date | null;
+}
+
 export default function Admin() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const { language, t } = useLanguage();
@@ -120,6 +133,7 @@ export default function Admin() {
   const [, setLocation] = useLocation();
   const [userSearch, setUserSearch] = useState("");
   const [customerSearch, setCustomerSearch] = useState("");
+  const [reviewSearch, setReviewSearch] = useState("");
 
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
     queryKey: ["/api/admin/stats"],
@@ -158,6 +172,11 @@ export default function Admin() {
 
   const { data: allCategories, isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: allReviews, isLoading: reviewsLoading } = useQuery<Review[]>({
+    queryKey: ["/api/admin/reviews"],
     enabled: isAuthenticated,
   });
 
@@ -382,6 +401,51 @@ export default function Admin() {
     }
   });
 
+  const updateReviewMutation = useMutation({
+    mutationFn: async ({ reviewId, data }: { reviewId: string; data: Partial<Review> }) => {
+      return apiRequest("PATCH", `/api/admin/reviews/${reviewId}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews/featured"] });
+      toast({ title: isRTL ? "تم تحديث التعليق" : "Review updated" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في تحديث التعليق" : "Failed to update review", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const deleteReviewMutation = useMutation({
+    mutationFn: async (reviewId: string) => {
+      return apiRequest("DELETE", `/api/admin/reviews/${reviewId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/reviews/featured"] });
+      toast({ title: isRTL ? "تم حذف التعليق" : "Review deleted" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في حذف التعليق" : "Failed to delete review", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  // Filter reviews based on search
+  const filteredReviews = allReviews?.filter(review => {
+    if (!reviewSearch) return true;
+    const searchLower = reviewSearch.toLowerCase();
+    return (
+      review.customerName.toLowerCase().includes(searchLower) ||
+      review.comment?.toLowerCase().includes(searchLower) ||
+      review.productId.toLowerCase().includes(searchLower)
+    );
+  });
+
   if (authLoading) {
     return (
       <div className="container mx-auto py-8 px-4" dir={isRTL ? "rtl" : "ltr"}>
@@ -563,6 +627,10 @@ export default function Admin() {
           <TabsTrigger value="categories" data-testid="tab-categories">
             <Layers className="h-4 w-4 mr-2" />
             {isRTL ? "الفئات" : "Categories"}
+          </TabsTrigger>
+          <TabsTrigger value="reviews" data-testid="tab-reviews">
+            <MessageSquare className="h-4 w-4 mr-2" />
+            {isRTL ? "التعليقات" : "Reviews"}
           </TabsTrigger>
         </TabsList>
 
@@ -1489,6 +1557,164 @@ export default function Admin() {
                     <Plus className="h-4 w-4 mr-2" />
                     {isRTL ? "إضافة أول فئة" : "Add First Category"}
                   </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="reviews">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="h-5 w-5" />
+                    {isRTL ? "إدارة التعليقات" : "Reviews Management"}
+                  </CardTitle>
+                  <CardDescription>
+                    {isRTL 
+                      ? `إجمالي التعليقات: ${allReviews?.length || 0}` 
+                      : `Total Reviews: ${allReviews?.length || 0}`}
+                  </CardDescription>
+                </div>
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder={isRTL ? "بحث في التعليقات..." : "Search reviews..."}
+                    value={reviewSearch}
+                    onChange={(e) => setReviewSearch(e.target.value)}
+                    className="pl-10"
+                    data-testid="input-review-search"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {reviewsLoading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-24" />
+                  ))}
+                </div>
+              ) : filteredReviews && filteredReviews.length > 0 ? (
+                <div className="space-y-4">
+                  {filteredReviews.map((review) => {
+                    const product = allProducts?.find(p => p.id === review.productId);
+                    return (
+                      <div
+                        key={review.id}
+                        className="p-4 border rounded-lg space-y-3"
+                        data-testid={`row-review-${review.id}`}
+                      >
+                        <div className="flex items-start justify-between gap-4 flex-wrap">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-medium">{review.customerName}</span>
+                              <Badge variant={review.approved ? "default" : "secondary"}>
+                                {review.approved 
+                                  ? (isRTL ? "معتمد" : "Approved") 
+                                  : (isRTL ? "في الانتظار" : "Pending")}
+                              </Badge>
+                            </div>
+                            <div className="flex items-center gap-1 mt-1">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`h-4 w-4 ${i < review.rating ? "text-yellow-500 fill-yellow-500" : "text-muted-foreground"}`}
+                                />
+                              ))}
+                              <span className="text-sm text-muted-foreground ml-2">
+                                ({review.rating}/5)
+                              </span>
+                            </div>
+                            {product && (
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {isRTL ? "المنتج:" : "Product:"} {isRTL ? product.nameAr : product.nameEn}
+                              </p>
+                            )}
+                            {review.comment && (
+                              <p className="text-sm mt-2 bg-muted/50 p-2 rounded">
+                                "{review.comment}"
+                              </p>
+                            )}
+                            <p className="text-xs text-muted-foreground mt-2">
+                              {review.createdAt && new Date(review.createdAt).toLocaleString(isRTL ? 'ar-SA' : 'en-US', {
+                                dateStyle: 'medium',
+                                timeStyle: 'short'
+                              })}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {!review.approved && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="text-green-600 hover:text-green-700"
+                                onClick={() => {
+                                  updateReviewMutation.mutate({ 
+                                    reviewId: review.id, 
+                                    data: { approved: true } 
+                                  });
+                                }}
+                                disabled={updateReviewMutation.isPending}
+                                data-testid={`button-approve-review-${review.id}`}
+                              >
+                                <Check className="h-4 w-4" />
+                              </Button>
+                            )}
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => {
+                                const newComment = prompt(
+                                  isRTL ? "تعديل التعليق:" : "Edit comment:",
+                                  review.comment || ""
+                                );
+                                if (newComment !== null) {
+                                  updateReviewMutation.mutate({ 
+                                    reviewId: review.id, 
+                                    data: { comment: newComment } 
+                                  });
+                                }
+                              }}
+                              disabled={updateReviewMutation.isPending}
+                              data-testid={`button-edit-review-${review.id}`}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => {
+                                if (window.confirm(
+                                  isRTL 
+                                    ? "هل أنت متأكد من حذف هذا التعليق؟" 
+                                    : "Are you sure you want to delete this review?"
+                                )) {
+                                  deleteReviewMutation.mutate(review.id);
+                                }
+                              }}
+                              disabled={deleteReviewMutation.isPending}
+                              data-testid={`button-delete-review-${review.id}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">
+                    {reviewSearch 
+                      ? (isRTL ? "لا توجد نتائج للبحث" : "No reviews match your search")
+                      : (isRTL ? "لا توجد تعليقات بعد" : "No reviews yet")}
+                  </p>
                 </div>
               )}
             </CardContent>

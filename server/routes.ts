@@ -589,5 +589,40 @@ export async function registerRoutes(
     }
   });
 
+  // ============ REVIEWS MANAGEMENT (ADMIN) ============
+  
+  // Get all reviews (admin)
+  app.get("/api/admin/reviews", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const allReviews = await storage.getAllReviews();
+      res.json(allReviews);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get reviews" });
+    }
+  });
+
+  // Update review (admin)
+  app.patch("/api/admin/reviews/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const review = await storage.updateReview(req.params.id, req.body);
+      if (!review) {
+        return res.status(404).json({ error: "Review not found" });
+      }
+      res.json(review);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update review" });
+    }
+  });
+
+  // Delete review (admin)
+  app.delete("/api/admin/reviews/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteReview(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete review" });
+    }
+  });
+
   return httpServer;
 }

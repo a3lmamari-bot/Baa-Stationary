@@ -117,6 +117,9 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `PATCH /api/admin/categories/:id` - Update category
 - `DELETE /api/admin/categories/:id` - Delete category
 - `POST /api/admin/categories/reorder` - Reorder categories
+- `GET /api/admin/reviews` - All reviews
+- `PATCH /api/admin/reviews/:id` - Update review (approve, edit comment)
+- `DELETE /api/admin/reviews/:id` - Delete review
 
 ## Development
 - Run `npm run dev` to start the development server
@@ -124,6 +127,24 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added Reviews Management in Admin Dashboard
+  - New "Reviews" tab for full review CRUD operations
+  - View total reviews count and all review details
+  - See customer name, rating (1-5 stars), comment, and product
+  - Approve pending reviews with one click
+  - Edit review comments inline
+  - Delete reviews with confirmation dialog
+  - Search reviews by customer name, comment, or product
+  - Full RTL support for Arabic language
+  - Added GET/PATCH/DELETE /api/admin/reviews endpoints
+
+- January 15, 2026: Updated Contact Information and Value Props
+  - Instagram: @baa.stationery
+  - Email: b3sho1111@gmail.com
+  - Phone: +968 77277934
+  - Replaced "Free Shipping" with "Worldwide Shipping" (70+ countries)
+  - Replaced "24/7 Support" with "Secure Payments" (Visa, Mastercard, PayPal)
+
 - January 15, 2026: Added PayPal Payment and Sales Reset Controls
   - Dual payment methods: PayPal and Credit/Debit Card (Visa/Mastercard via Stripe)
   - Payment method selection UI with radio buttons and brand logos
