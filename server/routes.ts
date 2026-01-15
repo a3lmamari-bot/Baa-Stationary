@@ -433,5 +433,66 @@ export async function registerRoutes(
     }
   });
 
+  // ============ CATEGORY MANAGEMENT (ADMIN) ============
+  
+  // Create category
+  app.post("/api/admin/categories", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { nameEn, nameAr, descriptionEn, descriptionAr, image, slug } = req.body;
+      if (!nameEn || !nameAr || !slug) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      const category = await storage.createCategory({
+        nameEn,
+        nameAr,
+        descriptionEn: descriptionEn || null,
+        descriptionAr: descriptionAr || null,
+        image: image || null,
+        slug,
+      });
+      res.json(category);
+    } catch (error) {
+      console.error("Create category error:", error);
+      res.status(500).json({ error: "Failed to create category" });
+    }
+  });
+
+  // Update category
+  app.patch("/api/admin/categories/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const category = await storage.updateCategory(req.params.id, req.body);
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      res.json(category);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update category" });
+    }
+  });
+
+  // Delete category
+  app.delete("/api/admin/categories/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteCategory(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete category" });
+    }
+  });
+
+  // Reorder categories
+  app.post("/api/admin/categories/reorder", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { orderedIds } = req.body;
+      if (!orderedIds || !Array.isArray(orderedIds)) {
+        return res.status(400).json({ error: "orderedIds array required" });
+      }
+      await storage.reorderCategories(orderedIds);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to reorder categories" });
+    }
+  });
+
   return httpServer;
 }
