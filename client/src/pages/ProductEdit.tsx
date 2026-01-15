@@ -417,9 +417,9 @@ export default function ProductEdit() {
                           </FormControl>
                           <SelectContent>
                             {categoriesLoading ? (
-                              <SelectItem value="" disabled>
+                              <div className="p-2 text-sm text-muted-foreground">
                                 {isRTL ? "جاري التحميل..." : "Loading..."}
-                              </SelectItem>
+                              </div>
                             ) : categories && categories.length > 0 ? (
                               categories.map((cat) => (
                                 <SelectItem key={cat.id} value={cat.slug}>
@@ -427,9 +427,9 @@ export default function ProductEdit() {
                                 </SelectItem>
                               ))
                             ) : (
-                              <SelectItem value="" disabled>
+                              <div className="p-2 text-sm text-muted-foreground">
                                 {isRTL ? "لا توجد فئات" : "No categories"}
-                              </SelectItem>
+                              </div>
                             )}
                           </SelectContent>
                         </Select>

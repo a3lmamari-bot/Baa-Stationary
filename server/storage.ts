@@ -35,6 +35,9 @@ export interface IStorage {
   getCategoryBySlug(slug: string): Promise<Category | undefined>;
   getAllCategories(): Promise<Category[]>;
   createCategory(category: InsertCategory): Promise<Category>;
+  updateCategory(id: string, data: Partial<InsertCategory>): Promise<Category | undefined>;
+  deleteCategory(id: string): Promise<void>;
+  reorderCategories(orderedIds: string[]): Promise<void>;
   
   // Reviews
   getReview(id: string): Promise<Review | undefined>;

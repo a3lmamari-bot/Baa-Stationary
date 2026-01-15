@@ -94,6 +94,7 @@ interface Product {
   category: string;
   inStock: boolean | null;
   featured: boolean | null;
+  images: string[] | null;
 }
 
 interface Category {

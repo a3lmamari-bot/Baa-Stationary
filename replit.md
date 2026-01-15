@@ -109,6 +109,10 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `POST /api/admin/products` - Create product
 - `PATCH /api/admin/products/:id` - Update product
 - `DELETE /api/admin/products/:id` - Delete product
+- `POST /api/admin/categories` - Create category
+- `PATCH /api/admin/categories/:id` - Update category
+- `DELETE /api/admin/categories/:id` - Delete category
+- `POST /api/admin/categories/reorder` - Reorder categories
 
 ## Development
 - Run `npm run dev` to start the development server
@@ -116,6 +120,15 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added Categories Management in Admin Dashboard
+  - New "Categories" tab for full category CRUD operations
+  - Add, edit, and delete categories with bilingual names
+  - Up/down arrow buttons to reorder categories (affects display order everywhere)
+  - sortOrder field added to categories table
+  - Product count badge shows how many products use each category
+  - ProductEdit form now uses dynamic categories dropdown from database
+  - Warning when deleting categories with assigned products
+
 - January 15, 2026: Added Featured Products Management in Admin Dashboard
   - New "Featured" tab in admin dashboard to control homepage featured section
   - Shows "Currently Featured" products with easy removal (X button)
