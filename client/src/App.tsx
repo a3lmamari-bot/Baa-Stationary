@@ -15,6 +15,7 @@ import Shop from "@/pages/Shop";
 import ProductDetail from "@/pages/ProductDetail";
 import Categories from "@/pages/Categories";
 import Checkout from "@/pages/Checkout";
+import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/product/:id" component={ProductDetail} />
       <Route path="/categories" component={Categories} />
       <Route path="/checkout" component={Checkout} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );

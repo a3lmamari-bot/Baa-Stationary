@@ -8,11 +8,11 @@ import {
   type Order, type InsertOrder,
   type ShippingRate, type InsertShippingRate,
   type Currency, type InsertCurrency,
-  type User, type InsertUser,
-  users
+  users,
+  type User
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, count, sum } from "drizzle-orm";
 
 export interface IStorage {
   // Customers
@@ -55,7 +55,7 @@ export interface IStorage {
   getOrder(id: string): Promise<Order | undefined>;
   getOrdersByCustomer(customerId: string): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
-  updateOrderStatus(id: string, status: string): Promise<void>;
+  updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
   
   // Shipping
   getShippingRate(countryCode: string): Promise<ShippingRate | undefined>;
@@ -66,9 +66,24 @@ export interface IStorage {
   getAllCurrencies(): Promise<Currency[]>;
   
   // Users (admin)
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  toggleUserAdmin(id: string): Promise<User | undefined>;
+  
+  // Admin analytics
+  getAdminStats(): Promise<{
+    totalRevenue: number;
+    totalOrders: number;
+    totalCustomers: number;
+    totalProducts: number;
+  }>;
+  getProductSalesAnalytics(): Promise<Array<{
+    productId: string;
+    productName: string;
+    totalSold: number;
+    revenue: number;
+  }>>;
+  getAllOrders(): Promise<Order[]>;
+  getAllCustomers(): Promise<Customer[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -224,8 +239,9 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
-  async updateOrderStatus(id: string, status: string): Promise<void> {
-    await db.update(orders).set({ status }).where(eq(orders.id, id));
+  async updateOrderStatus(id: string, status: string): Promise<Order | undefined> {
+    const [updated] = await db.update(orders).set({ status }).where(eq(orders.id, id)).returning();
+    return updated;
   }
 
   // Shipping
@@ -249,19 +265,86 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Users (admin)
-  async getUser(id: string): Promise<User | undefined> {
+  async getAllUsers(): Promise<User[]> {
+    return db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async toggleUserAdmin(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    if (!user) return undefined;
+    
+    const [updated] = await db.update(users)
+      .set({ isAdmin: !user.isAdmin })
+      .where(eq(users.id, id))
+      .returning();
+    return updated;
+  }
+  
+  // Admin analytics
+  async getAdminStats(): Promise<{
+    totalRevenue: number;
+    totalOrders: number;
+    totalCustomers: number;
+    totalProducts: number;
+  }> {
+    const [revenueResult] = await db.select({
+      total: sql<number>`COALESCE(SUM(${orders.total}::numeric), 0)`
+    }).from(orders).where(eq(orders.status, 'completed'));
+    
+    const [orderCount] = await db.select({ count: count() }).from(orders);
+    const [customerCount] = await db.select({ count: count() }).from(customers);
+    const [productCount] = await db.select({ count: count() }).from(products);
+    
+    return {
+      totalRevenue: Number(revenueResult?.total) || 0,
+      totalOrders: orderCount?.count || 0,
+      totalCustomers: customerCount?.count || 0,
+      totalProducts: productCount?.count || 0
+    };
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
+  async getProductSalesAnalytics(): Promise<Array<{
+    productId: string;
+    productName: string;
+    totalSold: number;
+    revenue: number;
+  }>> {
+    // Get all completed orders and aggregate product sales from items
+    const allOrders = await db.select().from(orders);
+    
+    const productSales: Record<string, { totalSold: number; revenue: number }> = {};
+    
+    for (const order of allOrders) {
+      const items = order.items as Array<{ id: string; quantity: number; price: number }>;
+      if (Array.isArray(items)) {
+        for (const item of items) {
+          if (!productSales[item.id]) {
+            productSales[item.id] = { totalSold: 0, revenue: 0 };
+          }
+          productSales[item.id].totalSold += item.quantity || 1;
+          productSales[item.id].revenue += (item.price || 0) * (item.quantity || 1);
+        }
+      }
+    }
+    
+    // Get product names
+    const allProducts = await db.select().from(products);
+    const productMap = new Map(allProducts.map(p => [p.id, p]));
+    
+    return Object.entries(productSales).map(([productId, data]) => ({
+      productId,
+      productName: productMap.get(productId)?.nameEn || 'Unknown Product',
+      totalSold: data.totalSold,
+      revenue: data.revenue
+    })).sort((a, b) => b.revenue - a.revenue);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
-    return user;
+  async getAllOrders(): Promise<Order[]> {
+    return db.select().from(orders).orderBy(desc(orders.createdAt));
+  }
+
+  async getAllCustomers(): Promise<Customer[]> {
+    return db.select().from(customers).orderBy(desc(customers.createdAt));
   }
 }
 

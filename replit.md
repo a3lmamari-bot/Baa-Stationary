@@ -58,6 +58,8 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 6. **Email Registration** - Required before checkout
 7. **Dark/Light Theme** - Persistent theme preference
 8. **Responsive Design** - Mobile-first approach
+9. **Replit Auth** - User authentication via Google, GitHub, X, Apple, or email
+10. **Admin Dashboard** - Sales analytics, user management, order tracking
 
 ## Database Schema
 - `customers` - Email registration, preferences
@@ -67,6 +69,8 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `orders` - Order management
 - `shippingRates` - Country-based shipping costs
 - `currencies` - Exchange rates
+- `users` - Replit Auth users with isAdmin flag
+- `sessions` - Auth session storage
 
 ## Brand Colors
 - **Primary (Teal):** #20A89C - HSL: 174 70% 40%
@@ -85,12 +89,38 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `POST /api/checkout` - Create order
 - `GET /api/shipping-rates` - All shipping rates
 
+### Auth Endpoints
+- `GET /api/login` - Initiate Replit Auth login
+- `GET /api/logout` - Logout user
+- `GET /api/auth/user` - Get current user
+
+### Admin Endpoints (protected)
+- `GET /api/admin/stats` - Dashboard statistics
+- `GET /api/admin/product-sales` - Product sales analytics
+- `GET /api/admin/orders` - All orders
+- `PATCH /api/admin/orders/:id/status` - Update order status
+- `GET /api/admin/users` - All users
+- `PATCH /api/admin/users/:id/toggle-admin` - Toggle admin status
+- `GET /api/admin/customers` - All customers
+
 ## Development
 - Run `npm run dev` to start the development server
 - Database: `npm run db:push` to sync schema
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added Replit Auth and Admin Dashboard
+  - Integrated Replit Auth (Google, GitHub, X, Apple, email/password)
+  - Added isAdmin field to users table for role-based access
+  - Created admin dashboard at /admin with:
+    - Revenue and order statistics
+    - Product sales analytics
+    - Order management with status updates
+    - User management with admin toggle
+    - Customer list view
+  - Added login/logout buttons in header with user avatar
+  - Admin link visible only to admin users
+
 - January 15, 2026: Initial implementation of Baa Stationary eShop
   - Complete bilingual support with RTL
   - Multi-currency support (12 currencies)

@@ -1,13 +1,33 @@
-import type { Express } from "express";
+import type { Express, RequestHandler } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCustomerSchema, insertProductSchema, insertReviewSchema } from "@shared/schema";
 import { z } from "zod";
+import { setupAuth, isAuthenticated, registerAuthRoutes, authStorage } from "./replit_integrations/auth";
+
+// Admin middleware - check if user is authenticated AND is an admin
+const isAdmin: RequestHandler = async (req, res, next) => {
+  const user = req.user as any;
+  if (!user?.claims?.sub) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  
+  const dbUser = await authStorage.getUser(user.claims.sub);
+  if (!dbUser?.isAdmin) {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+  
+  next();
+};
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  
+  // Setup authentication (must be before other routes)
+  await setupAuth(app);
+  registerAuthRoutes(app);
   
   // ============ CUSTOMERS ============
   
@@ -103,42 +123,7 @@ export async function registerRoutes(
     }
   });
   
-  // Create product (admin)
-  app.post("/api/products", async (req, res) => {
-    try {
-      const parsed = insertProductSchema.parse(req.body);
-      const product = await storage.createProduct(parsed);
-      res.json(product);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ error: error.errors });
-      }
-      res.status(500).json({ error: "Failed to create product" });
-    }
-  });
-  
-  // Update product (admin)
-  app.patch("/api/products/:id", async (req, res) => {
-    try {
-      const product = await storage.updateProduct(req.params.id, req.body);
-      if (!product) {
-        return res.status(404).json({ error: "Product not found" });
-      }
-      res.json(product);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to update product" });
-    }
-  });
-  
-  // Delete product (admin)
-  app.delete("/api/products/:id", async (req, res) => {
-    try {
-      await storage.deleteProduct(req.params.id);
-      res.json({ success: true });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to delete product" });
-    }
-  });
+  // NOTE: Product creation/update/delete moved to /api/admin/products (protected routes)
   
   // ============ CATEGORIES ============
   
@@ -316,6 +301,115 @@ export async function registerRoutes(
       res.json(customerOrders);
     } catch (error) {
       res.status(500).json({ error: "Failed to get orders" });
+    }
+  });
+  
+  // ============ ADMIN ROUTES ============
+  
+  // Get admin dashboard stats
+  app.get("/api/admin/stats", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Admin stats error:", error);
+      res.status(500).json({ error: "Failed to get admin stats" });
+    }
+  });
+  
+  // Get product sales analytics
+  app.get("/api/admin/product-sales", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const productSales = await storage.getProductSalesAnalytics();
+      res.json(productSales);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get product sales" });
+    }
+  });
+  
+  // Get all orders (admin)
+  app.get("/api/admin/orders", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const allOrders = await storage.getAllOrders();
+      res.json(allOrders);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get orders" });
+    }
+  });
+  
+  // Update order status (admin)
+  app.patch("/api/admin/orders/:id/status", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const { status } = req.body;
+      const order = await storage.updateOrderStatus(req.params.id, status);
+      res.json(order);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update order status" });
+    }
+  });
+  
+  // Get all users (admin)
+  app.get("/api/admin/users", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      res.json(allUsers);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get users" });
+    }
+  });
+  
+  // Toggle user admin status
+  app.patch("/api/admin/users/:id/toggle-admin", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const user = await storage.toggleUserAdmin(req.params.id);
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to toggle admin status" });
+    }
+  });
+  
+  // Get all customers (admin)
+  app.get("/api/admin/customers", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const allCustomers = await storage.getAllCustomers();
+      res.json(allCustomers);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get customers" });
+    }
+  });
+  
+  // Protect product modification routes with admin middleware
+  app.post("/api/admin/products", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const parsed = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct(parsed);
+      res.json(product);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create product" });
+    }
+  });
+  
+  app.patch("/api/admin/products/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const product = await storage.updateProduct(req.params.id, req.body);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update product" });
+    }
+  });
+  
+  app.delete("/api/admin/products/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteProduct(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete product" });
     }
   });
 
