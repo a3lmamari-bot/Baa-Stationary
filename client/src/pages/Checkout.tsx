@@ -5,11 +5,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
 import { CreditCard, Truck, ShoppingBag, ArrowLeft, ArrowRight } from "lucide-react";
+import { SiPaypal, SiVisa, SiMastercard } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import {
   Form,
   FormControl,
@@ -31,6 +34,7 @@ import { useCurrency } from "@/lib/currency";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import PayPalButton from "@/components/PayPalButton";
 
 const shippingCountries = [
   { code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", baseRate: 5, perKg: 2 },
@@ -62,7 +66,7 @@ type CheckoutData = z.infer<typeof checkoutSchema>;
 
 export default function Checkout() {
   const { t, language } = useLanguage();
-  const { formatPrice, convertPrice } = useCurrency();
+  const { formatPrice, convertPrice, currency } = useCurrency();
   const { items, subtotal, totalWeight, clearCart } = useCart();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -72,8 +76,14 @@ export default function Checkout() {
   const [showEmailDialog, setShowEmailDialog] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const [paymentMethod, setPaymentMethod] = useState<"card" | "paypal">("card");
 
   const ArrowIcon = language === "ar" ? ArrowRight : ArrowLeft;
+
+  // Check available payment methods
+  const { data: paymentMethods } = useQuery<{ paypal: boolean; card: boolean }>({
+    queryKey: ["/api/payment-methods"],
+  });
 
   const form = useForm<CheckoutData>({
     resolver: zodResolver(checkoutSchema),
@@ -342,16 +352,83 @@ export default function Checkout() {
                     )}
                   />
 
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="w-full gap-2"
-                    disabled={isProcessing}
-                    data-testid="button-place-order"
-                  >
-                    <CreditCard className="h-5 w-5" />
-                    {isProcessing ? t("checkout.processing") : t("checkout.placeOrder")}
-                  </Button>
+                  <Separator className="my-6" />
+
+                  {/* Payment Method Selection */}
+                  <div className="space-y-4">
+                    <h3 className="font-semibold flex items-center gap-2">
+                      <CreditCard className="h-5 w-5" />
+                      {language === "ar" ? "طريقة الدفع" : "Payment Method"}
+                    </h3>
+
+                    <RadioGroup
+                      value={paymentMethod}
+                      onValueChange={(value) => setPaymentMethod(value as "card" | "paypal")}
+                      className="space-y-3"
+                    >
+                      {/* Credit/Debit Card Option */}
+                      <div className="flex items-center space-x-3 rtl:space-x-reverse">
+                        <RadioGroupItem value="card" id="card" data-testid="radio-payment-card" />
+                        <Label htmlFor="card" className="flex items-center gap-3 cursor-pointer flex-1">
+                          <div className="flex items-center gap-2">
+                            <SiVisa className="h-6 w-8 text-[#1A1F71]" />
+                            <SiMastercard className="h-6 w-8 text-[#EB001B]" />
+                          </div>
+                          <span>{language === "ar" ? "بطاقة ائتمان / خصم" : "Credit / Debit Card"}</span>
+                        </Label>
+                      </div>
+
+                      {/* PayPal Option */}
+                      {paymentMethods?.paypal && (
+                        <div className="flex items-center space-x-3 rtl:space-x-reverse">
+                          <RadioGroupItem value="paypal" id="paypal" data-testid="radio-payment-paypal" />
+                          <Label htmlFor="paypal" className="flex items-center gap-3 cursor-pointer flex-1">
+                            <SiPaypal className="h-6 w-6 text-[#003087]" />
+                            <span>PayPal</span>
+                          </Label>
+                        </div>
+                      )}
+                    </RadioGroup>
+                  </div>
+
+                  {/* Show PayPal button or Card checkout button based on selection */}
+                  {paymentMethod === "paypal" && paymentMethods?.paypal ? (
+                    <div className="mt-6">
+                      <PayPalButton
+                        amount={total.toFixed(2)}
+                        currency="USD"
+                        intent="CAPTURE"
+                        onSuccess={async (data) => {
+                          clearCart();
+                          toast({
+                            title: language === "ar" ? "تم الدفع بنجاح!" : "Payment successful!",
+                            description: language === "ar" 
+                              ? "شكراً لطلبك" 
+                              : "Thank you for your order",
+                          });
+                          navigate("/");
+                        }}
+                        onError={(error) => {
+                          toast({
+                            title: t("general.error"),
+                            description: language === "ar" ? "فشل الدفع" : "Payment failed",
+                            variant: "destructive",
+                          });
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <Button
+                      type="submit"
+                      size="lg"
+                      className="w-full gap-2 mt-6"
+                      disabled={isProcessing}
+                      data-testid="button-place-order"
+                    >
+                      <CreditCard className="h-5 w-5" />
+                      {isProcessing ? t("checkout.processing") : t("checkout.placeOrder")}
+                    </Button>
+                  )}
                 </form>
               </Form>
             </CardContent>

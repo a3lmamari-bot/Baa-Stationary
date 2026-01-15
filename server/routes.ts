@@ -4,6 +4,26 @@ import { storage } from "./storage";
 import { insertCustomerSchema, insertProductSchema, insertReviewSchema } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated, registerAuthRoutes, authStorage } from "./replit_integrations/auth";
+// PayPal imports - conditionally loaded based on credentials availability
+let createPaypalOrder: any, capturePaypalOrder: any, loadPaypalDefault: any;
+let paypalEnabled = false;
+
+async function initPayPal() {
+  try {
+    if (process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET) {
+      const paypal = await import("./paypal");
+      createPaypalOrder = paypal.createPaypalOrder;
+      capturePaypalOrder = paypal.capturePaypalOrder;
+      loadPaypalDefault = paypal.loadPaypalDefault;
+      paypalEnabled = true;
+      console.log("PayPal integration enabled");
+    } else {
+      console.log("PayPal integration disabled - missing credentials");
+    }
+  } catch (error) {
+    console.log("PayPal integration disabled - initialization failed:", error);
+  }
+}
 
 // Admin middleware - check if user is authenticated AND is an admin
 const isAdmin: RequestHandler = async (req, res, next) => {
@@ -28,6 +48,41 @@ export async function registerRoutes(
   // Setup authentication (must be before other routes)
   await setupAuth(app);
   registerAuthRoutes(app);
+  
+  // Initialize PayPal if credentials are available
+  await initPayPal();
+  
+  // ============ PAYPAL PAYMENT ROUTES ============
+  // PayPal integration routes for javascript_paypal blueprint
+  
+  // Check if PayPal is enabled
+  app.get("/api/payment-methods", (req, res) => {
+    res.json({
+      paypal: paypalEnabled,
+      card: true, // Stripe/Card always available
+    });
+  });
+  
+  app.get("/api/paypal/setup", async (req, res) => {
+    if (!paypalEnabled) {
+      return res.status(503).json({ error: "PayPal not configured" });
+    }
+    await loadPaypalDefault(req, res);
+  });
+
+  app.post("/api/paypal/order", async (req, res) => {
+    if (!paypalEnabled) {
+      return res.status(503).json({ error: "PayPal not configured" });
+    }
+    await createPaypalOrder(req, res);
+  });
+
+  app.post("/api/paypal/order/:orderID/capture", async (req, res) => {
+    if (!paypalEnabled) {
+      return res.status(503).json({ error: "PayPal not configured" });
+    }
+    await capturePaypalOrder(req, res);
+  });
   
   // ============ CUSTOMERS ============
   
