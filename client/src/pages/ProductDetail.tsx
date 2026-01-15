@@ -318,7 +318,7 @@ export default function ProductDetail() {
           <Card className="border-card-border">
             <CardContent className="p-6 prose dark:prose-invert max-w-none">
               {description ? (
-                <p>{description}</p>
+                <div className="whitespace-pre-line">{description}</div>
               ) : (
                 <p className="text-muted-foreground">
                   {language === "ar" ? "لا يوجد وصف متاح" : "No description available"}
