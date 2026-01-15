@@ -23,17 +23,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useEffect } from "react";
-import { insertProductSchema, type Product } from "@shared/schema";
-
-const CATEGORIES = [
-  { value: "notebooks", labelEn: "Notebooks", labelAr: "دفاتر" },
-  { value: "pens", labelEn: "Pens", labelAr: "أقلام" },
-  { value: "journals", labelEn: "Journals", labelAr: "مذكرات" },
-  { value: "planners", labelEn: "Planners", labelAr: "مخططات" },
-  { value: "calligraphy", labelEn: "Calligraphy", labelAr: "خط عربي" },
-  { value: "accessories", labelEn: "Accessories", labelAr: "إكسسوارات" },
-  { value: "stationery", labelEn: "Stationery", labelAr: "قرطاسية" },
-];
+import { insertProductSchema, type Product, type Category } from "@shared/schema";
 
 const productFormSchema = insertProductSchema
   .pick({
@@ -74,7 +64,7 @@ export default function ProductEdit() {
       descriptionEn: "",
       descriptionAr: "",
       price: "",
-      category: "notebooks",
+      category: "",
       weight: "",
       inStock: true,
       featured: false,
@@ -87,6 +77,10 @@ export default function ProductEdit() {
     enabled: !isNew && !!productId,
   });
 
+  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
   useEffect(() => {
     if (product && !isNew) {
       form.reset({
@@ -95,7 +89,7 @@ export default function ProductEdit() {
         descriptionEn: product.descriptionEn || "",
         descriptionAr: product.descriptionAr || "",
         price: product.price || "",
-        category: product.category || "notebooks",
+        category: product.category || "",
         weight: product.weight || "",
         inStock: product.inStock ?? true,
         featured: product.featured ?? false,
@@ -418,15 +412,25 @@ export default function ProductEdit() {
                         >
                           <FormControl>
                             <SelectTrigger data-testid="select-category">
-                              <SelectValue />
+                              <SelectValue placeholder={isRTL ? "اختر الفئة" : "Select category"} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {CATEGORIES.map((cat) => (
-                              <SelectItem key={cat.value} value={cat.value}>
-                                {isRTL ? cat.labelAr : cat.labelEn}
+                            {categoriesLoading ? (
+                              <SelectItem value="" disabled>
+                                {isRTL ? "جاري التحميل..." : "Loading..."}
                               </SelectItem>
-                            ))}
+                            ) : categories && categories.length > 0 ? (
+                              categories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.slug}>
+                                  {isRTL ? cat.nameAr : cat.nameEn}
+                                </SelectItem>
+                              ))
+                            ) : (
+                              <SelectItem value="" disabled>
+                                {isRTL ? "لا توجد فئات" : "No categories"}
+                              </SelectItem>
+                            )}
                           </SelectContent>
                         </Select>
                         <FormMessage />
