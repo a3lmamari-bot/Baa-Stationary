@@ -402,6 +402,22 @@ export default function Admin() {
     }
   });
 
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      return apiRequest("DELETE", `/api/admin/users/${userId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      toast({ title: isRTL ? "تم حذف المستخدم" : "User deleted" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في حذف المستخدم" : "Failed to delete user", 
+        variant: "destructive" 
+      });
+    }
+  });
+
   const updateReviewMutation = useMutation({
     mutationFn: async ({ reviewId, data }: { reviewId: string; data: Partial<Review> }) => {
       return apiRequest("PATCH", `/api/admin/reviews/${reviewId}`, data);
@@ -1055,6 +1071,19 @@ export default function Admin() {
                             ? (isRTL ? "إزالة المسؤول" : "Remove Admin")
                             : (isRTL ? "جعله مسؤول" : "Make Admin")
                           }
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="destructive"
+                          onClick={() => {
+                            if (window.confirm(isRTL ? "هل أنت متأكد من حذف هذا المستخدم؟" : "Are you sure you want to delete this user?")) {
+                              deleteUserMutation.mutate(u.id);
+                            }
+                          }}
+                          disabled={u.id === user?.id || deleteUserMutation.isPending}
+                          data-testid={`button-delete-user-${u.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>

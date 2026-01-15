@@ -482,6 +482,16 @@ export async function registerRoutes(
       res.status(500).json({ error: "Failed to toggle admin status" });
     }
   });
+
+  // Delete user (admin)
+  app.delete("/api/admin/users/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteUser(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete user" });
+    }
+  });
   
   // Get all customers (admin)
   app.get("/api/admin/customers", isAuthenticated, isAdmin, async (req, res) => {

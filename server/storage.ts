@@ -80,6 +80,7 @@ export interface IStorage {
   // Users (admin)
   getAllUsers(): Promise<User[]>;
   toggleUserAdmin(id: string): Promise<User | undefined>;
+  deleteUser(id: string): Promise<void>;
   
   // Admin analytics
   getAdminStats(): Promise<{
@@ -380,6 +381,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
   }
   
   // Admin analytics
