@@ -37,19 +37,80 @@ import { apiRequest } from "@/lib/queryClient";
 import PayPalButton from "@/components/PayPalButton";
 
 const shippingCountries = [
-  { code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", baseRate: 5, perKg: 2 },
-  { code: "AE", nameEn: "United Arab Emirates", nameAr: "الإمارات", baseRate: 5, perKg: 2 },
-  { code: "KW", nameEn: "Kuwait", nameAr: "الكويت", baseRate: 6, perKg: 2.5 },
-  { code: "BH", nameEn: "Bahrain", nameAr: "البحرين", baseRate: 6, perKg: 2.5 },
-  { code: "QA", nameEn: "Qatar", nameAr: "قطر", baseRate: 6, perKg: 2.5 },
-  { code: "OM", nameEn: "Oman", nameAr: "عمان", baseRate: 6, perKg: 2.5 },
-  { code: "EG", nameEn: "Egypt", nameAr: "مصر", baseRate: 8, perKg: 3 },
-  { code: "JO", nameEn: "Jordan", nameAr: "الأردن", baseRate: 8, perKg: 3 },
-  { code: "LB", nameEn: "Lebanon", nameAr: "لبنان", baseRate: 10, perKg: 4 },
-  { code: "US", nameEn: "United States", nameAr: "الولايات المتحدة", baseRate: 15, perKg: 5 },
-  { code: "GB", nameEn: "United Kingdom", nameAr: "المملكة المتحدة", baseRate: 15, perKg: 5 },
-  { code: "DE", nameEn: "Germany", nameAr: "ألمانيا", baseRate: 15, perKg: 5 },
-  { code: "FR", nameEn: "France", nameAr: "فرنسا", baseRate: 15, perKg: 5 },
+  // GCC Countries (lowest rates)
+  { code: "OM", nameEn: "Oman", nameAr: "عُمان", phoneCode: "+968", baseRate: 2, perKg: 1.5 },
+  { code: "SA", nameEn: "Saudi Arabia", nameAr: "السعودية", phoneCode: "+966", baseRate: 4, perKg: 2 },
+  { code: "AE", nameEn: "United Arab Emirates", nameAr: "الإمارات", phoneCode: "+971", baseRate: 4, perKg: 2 },
+  { code: "KW", nameEn: "Kuwait", nameAr: "الكويت", phoneCode: "+965", baseRate: 5, perKg: 2.5 },
+  { code: "BH", nameEn: "Bahrain", nameAr: "البحرين", phoneCode: "+973", baseRate: 5, perKg: 2.5 },
+  { code: "QA", nameEn: "Qatar", nameAr: "قطر", phoneCode: "+974", baseRate: 5, perKg: 2.5 },
+  // Middle East & North Africa
+  { code: "EG", nameEn: "Egypt", nameAr: "مصر", phoneCode: "+20", baseRate: 8, perKg: 3 },
+  { code: "JO", nameEn: "Jordan", nameAr: "الأردن", phoneCode: "+962", baseRate: 8, perKg: 3 },
+  { code: "LB", nameEn: "Lebanon", nameAr: "لبنان", phoneCode: "+961", baseRate: 10, perKg: 4 },
+  { code: "IQ", nameEn: "Iraq", nameAr: "العراق", phoneCode: "+964", baseRate: 10, perKg: 4 },
+  { code: "SY", nameEn: "Syria", nameAr: "سوريا", phoneCode: "+963", baseRate: 12, perKg: 5 },
+  { code: "YE", nameEn: "Yemen", nameAr: "اليمن", phoneCode: "+967", baseRate: 12, perKg: 5 },
+  { code: "PS", nameEn: "Palestine", nameAr: "فلسطين", phoneCode: "+970", baseRate: 12, perKg: 5 },
+  { code: "MA", nameEn: "Morocco", nameAr: "المغرب", phoneCode: "+212", baseRate: 12, perKg: 5 },
+  { code: "DZ", nameEn: "Algeria", nameAr: "الجزائر", phoneCode: "+213", baseRate: 12, perKg: 5 },
+  { code: "TN", nameEn: "Tunisia", nameAr: "تونس", phoneCode: "+216", baseRate: 12, perKg: 5 },
+  { code: "LY", nameEn: "Libya", nameAr: "ليبيا", phoneCode: "+218", baseRate: 14, perKg: 6 },
+  { code: "SD", nameEn: "Sudan", nameAr: "السودان", phoneCode: "+249", baseRate: 14, perKg: 6 },
+  // Europe
+  { code: "GB", nameEn: "United Kingdom", nameAr: "المملكة المتحدة", phoneCode: "+44", baseRate: 15, perKg: 5 },
+  { code: "DE", nameEn: "Germany", nameAr: "ألمانيا", phoneCode: "+49", baseRate: 15, perKg: 5 },
+  { code: "FR", nameEn: "France", nameAr: "فرنسا", phoneCode: "+33", baseRate: 15, perKg: 5 },
+  { code: "IT", nameEn: "Italy", nameAr: "إيطاليا", phoneCode: "+39", baseRate: 15, perKg: 5 },
+  { code: "ES", nameEn: "Spain", nameAr: "إسبانيا", phoneCode: "+34", baseRate: 15, perKg: 5 },
+  { code: "NL", nameEn: "Netherlands", nameAr: "هولندا", phoneCode: "+31", baseRate: 15, perKg: 5 },
+  { code: "BE", nameEn: "Belgium", nameAr: "بلجيكا", phoneCode: "+32", baseRate: 15, perKg: 5 },
+  { code: "SE", nameEn: "Sweden", nameAr: "السويد", phoneCode: "+46", baseRate: 16, perKg: 5.5 },
+  { code: "NO", nameEn: "Norway", nameAr: "النرويج", phoneCode: "+47", baseRate: 16, perKg: 5.5 },
+  { code: "DK", nameEn: "Denmark", nameAr: "الدنمارك", phoneCode: "+45", baseRate: 16, perKg: 5.5 },
+  { code: "FI", nameEn: "Finland", nameAr: "فنلندا", phoneCode: "+358", baseRate: 16, perKg: 5.5 },
+  { code: "AT", nameEn: "Austria", nameAr: "النمسا", phoneCode: "+43", baseRate: 15, perKg: 5 },
+  { code: "CH", nameEn: "Switzerland", nameAr: "سويسرا", phoneCode: "+41", baseRate: 16, perKg: 5.5 },
+  { code: "PL", nameEn: "Poland", nameAr: "بولندا", phoneCode: "+48", baseRate: 15, perKg: 5 },
+  { code: "PT", nameEn: "Portugal", nameAr: "البرتغال", phoneCode: "+351", baseRate: 15, perKg: 5 },
+  { code: "GR", nameEn: "Greece", nameAr: "اليونان", phoneCode: "+30", baseRate: 15, perKg: 5 },
+  { code: "IE", nameEn: "Ireland", nameAr: "أيرلندا", phoneCode: "+353", baseRate: 15, perKg: 5 },
+  { code: "CZ", nameEn: "Czech Republic", nameAr: "التشيك", phoneCode: "+420", baseRate: 15, perKg: 5 },
+  { code: "RO", nameEn: "Romania", nameAr: "رومانيا", phoneCode: "+40", baseRate: 15, perKg: 5 },
+  { code: "HU", nameEn: "Hungary", nameAr: "المجر", phoneCode: "+36", baseRate: 15, perKg: 5 },
+  { code: "TR", nameEn: "Turkey", nameAr: "تركيا", phoneCode: "+90", baseRate: 12, perKg: 4.5 },
+  { code: "RU", nameEn: "Russia", nameAr: "روسيا", phoneCode: "+7", baseRate: 18, perKg: 6 },
+  { code: "UA", nameEn: "Ukraine", nameAr: "أوكرانيا", phoneCode: "+380", baseRate: 16, perKg: 5.5 },
+  // Americas
+  { code: "US", nameEn: "United States", nameAr: "الولايات المتحدة", phoneCode: "+1", baseRate: 15, perKg: 5 },
+  { code: "CA", nameEn: "Canada", nameAr: "كندا", phoneCode: "+1", baseRate: 15, perKg: 5 },
+  { code: "MX", nameEn: "Mexico", nameAr: "المكسيك", phoneCode: "+52", baseRate: 18, perKg: 6 },
+  { code: "BR", nameEn: "Brazil", nameAr: "البرازيل", phoneCode: "+55", baseRate: 20, perKg: 7 },
+  { code: "AR", nameEn: "Argentina", nameAr: "الأرجنتين", phoneCode: "+54", baseRate: 20, perKg: 7 },
+  { code: "CL", nameEn: "Chile", nameAr: "تشيلي", phoneCode: "+56", baseRate: 20, perKg: 7 },
+  { code: "CO", nameEn: "Colombia", nameAr: "كولومبيا", phoneCode: "+57", baseRate: 20, perKg: 7 },
+  // Asia Pacific
+  { code: "IN", nameEn: "India", nameAr: "الهند", phoneCode: "+91", baseRate: 12, perKg: 4.5 },
+  { code: "PK", nameEn: "Pakistan", nameAr: "باكستان", phoneCode: "+92", baseRate: 12, perKg: 4.5 },
+  { code: "BD", nameEn: "Bangladesh", nameAr: "بنغلاديش", phoneCode: "+880", baseRate: 14, perKg: 5 },
+  { code: "LK", nameEn: "Sri Lanka", nameAr: "سريلانكا", phoneCode: "+94", baseRate: 14, perKg: 5 },
+  { code: "CN", nameEn: "China", nameAr: "الصين", phoneCode: "+86", baseRate: 14, perKg: 5 },
+  { code: "JP", nameEn: "Japan", nameAr: "اليابان", phoneCode: "+81", baseRate: 16, perKg: 5.5 },
+  { code: "KR", nameEn: "South Korea", nameAr: "كوريا الجنوبية", phoneCode: "+82", baseRate: 16, perKg: 5.5 },
+  { code: "MY", nameEn: "Malaysia", nameAr: "ماليزيا", phoneCode: "+60", baseRate: 14, perKg: 5 },
+  { code: "SG", nameEn: "Singapore", nameAr: "سنغافورة", phoneCode: "+65", baseRate: 14, perKg: 5 },
+  { code: "TH", nameEn: "Thailand", nameAr: "تايلاند", phoneCode: "+66", baseRate: 14, perKg: 5 },
+  { code: "ID", nameEn: "Indonesia", nameAr: "إندونيسيا", phoneCode: "+62", baseRate: 14, perKg: 5 },
+  { code: "PH", nameEn: "Philippines", nameAr: "الفلبين", phoneCode: "+63", baseRate: 14, perKg: 5 },
+  { code: "VN", nameEn: "Vietnam", nameAr: "فيتنام", phoneCode: "+84", baseRate: 14, perKg: 5 },
+  { code: "AU", nameEn: "Australia", nameAr: "أستراليا", phoneCode: "+61", baseRate: 18, perKg: 6 },
+  { code: "NZ", nameEn: "New Zealand", nameAr: "نيوزيلندا", phoneCode: "+64", baseRate: 18, perKg: 6 },
+  // Africa
+  { code: "ZA", nameEn: "South Africa", nameAr: "جنوب أفريقيا", phoneCode: "+27", baseRate: 18, perKg: 6 },
+  { code: "NG", nameEn: "Nigeria", nameAr: "نيجيريا", phoneCode: "+234", baseRate: 20, perKg: 7 },
+  { code: "KE", nameEn: "Kenya", nameAr: "كينيا", phoneCode: "+254", baseRate: 18, perKg: 6 },
+  { code: "GH", nameEn: "Ghana", nameAr: "غانا", phoneCode: "+233", baseRate: 20, perKg: 7 },
+  { code: "ET", nameEn: "Ethiopia", nameAr: "إثيوبيا", phoneCode: "+251", baseRate: 18, perKg: 6 },
 ];
 
 const checkoutSchema = z.object({
@@ -228,35 +289,19 @@ export default function Checkout() {
 
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("checkout.name")} *</FormLabel>
-                          <FormControl>
-                            <Input {...field} data-testid="input-checkout-name" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t("checkout.phone")} *</FormLabel>
-                          <FormControl>
-                            <Input type="tel" dir="ltr" {...field} data-testid="input-checkout-phone" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("checkout.name")} *</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="input-checkout-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   <FormField
                     control={form.control}
@@ -276,14 +321,40 @@ export default function Checkout() {
                               <SelectValue placeholder={t("checkout.country")} />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="max-h-[300px]">
                             {shippingCountries.map((country) => (
                               <SelectItem key={country.code} value={country.code}>
-                                {language === "ar" ? country.nameAr : country.nameEn}
+                                {language === "ar" ? country.nameAr : country.nameEn} ({country.phoneCode})
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("checkout.phone")} *</FormLabel>
+                        <FormControl>
+                          <div className="flex">
+                            <div className="flex items-center justify-center px-3 border border-r-0 rounded-l-md bg-muted text-sm font-medium min-w-[70px]">
+                              {countryData?.phoneCode || "+---"}
+                            </div>
+                            <Input 
+                              type="tel" 
+                              dir="ltr" 
+                              className="rounded-l-none"
+                              placeholder={countryData ? "" : language === "ar" ? "اختر الدولة أولاً" : "Select country first"}
+                              {...field} 
+                              data-testid="input-checkout-phone" 
+                            />
+                          </div>
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
