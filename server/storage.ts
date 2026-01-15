@@ -137,13 +137,16 @@ export class DatabaseStorage implements IStorage {
     const productSales: Record<string, number> = {};
     
     for (const order of allOrders) {
-      const items = order.items as Array<{ id: string; quantity: number }>;
+      const items = order.items as Array<{ productId?: string; id?: string; quantity: number }>;
       if (Array.isArray(items)) {
         for (const item of items) {
-          if (!productSales[item.id]) {
-            productSales[item.id] = 0;
+          const productId = item.productId || item.id;
+          if (productId) {
+            if (!productSales[productId]) {
+              productSales[productId] = 0;
+            }
+            productSales[productId] += item.quantity || 1;
           }
-          productSales[item.id] += item.quantity || 1;
         }
       }
     }

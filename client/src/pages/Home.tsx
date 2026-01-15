@@ -144,9 +144,9 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          ) : bestSellers && bestSellers.length > 0 ? (
+          ) : (bestSellers && bestSellers.length > 0) || (displayProducts.length > 0) ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {bestSellers.slice(0, 8).map((product) => (
+              {(bestSellers && bestSellers.length > 0 ? bestSellers : displayProducts).slice(0, 8).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
