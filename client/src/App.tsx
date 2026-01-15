@@ -21,6 +21,7 @@ import Shipping from "@/pages/Shipping";
 import Returns from "@/pages/Returns";
 import Account from "@/pages/Account";
 import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/returns" component={Returns} />
       <Route path="/account" component={Account} />
       <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
       <Route component={NotFound} />
     </Switch>
   );
