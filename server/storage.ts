@@ -262,7 +262,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createReview(review: InsertReview): Promise<Review> {
-    const [created] = await db.insert(reviews).values(review).returning();
+    const [created] = await db.insert(reviews).values({ ...review, approved: true }).returning();
     return created;
   }
 
