@@ -99,6 +99,16 @@ export async function registerRoutes(
       res.status(500).json({ error: "Failed to get featured products" });
     }
   });
+
+  // Get best sellers based on purchase data
+  app.get("/api/products/best-sellers", async (req, res) => {
+    try {
+      const bestSellers = await storage.getBestSellers();
+      res.json(bestSellers);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get best sellers" });
+    }
+  });
   
   // Get related products by category
   app.get("/api/products/related/:category", async (req, res) => {

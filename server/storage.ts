@@ -25,6 +25,7 @@ export interface IStorage {
   getProduct(id: string): Promise<Product | undefined>;
   getAllProducts(): Promise<Product[]>;
   getFeaturedProducts(): Promise<Product[]>;
+  getBestSellers(): Promise<Product[]>;
   getProductsByCategory(category: string): Promise<Product[]>;
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: string, data: Partial<InsertProduct>): Promise<Product | undefined>;
@@ -127,6 +128,51 @@ export class DatabaseStorage implements IStorage {
 
   async getFeaturedProducts(): Promise<Product[]> {
     return db.select().from(products).where(eq(products.featured, true)).limit(6);
+  }
+
+  async getBestSellers(): Promise<Product[]> {
+    // Get product sales data from orders and return top selling products
+    const allOrders = await db.select().from(orders);
+    
+    const productSales: Record<string, number> = {};
+    
+    for (const order of allOrders) {
+      const items = order.items as Array<{ id: string; quantity: number }>;
+      if (Array.isArray(items)) {
+        for (const item of items) {
+          if (!productSales[item.id]) {
+            productSales[item.id] = 0;
+          }
+          productSales[item.id] += item.quantity || 1;
+        }
+      }
+    }
+    
+    // Sort by sales and get top product IDs
+    const topProductIds = Object.entries(productSales)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([id]) => id);
+    
+    if (topProductIds.length === 0) {
+      // No sales yet, return some products
+      return db.select().from(products).limit(8);
+    }
+    
+    // Fetch the products
+    const allProducts = await db.select().from(products);
+    const productMap = new Map(allProducts.map(p => [p.id, p]));
+    
+    // Return products in order of sales
+    const result: Product[] = [];
+    for (const id of topProductIds) {
+      const product = productMap.get(id);
+      if (product) {
+        result.push(product);
+      }
+    }
+    
+    return result;
   }
 
   async getProductsByCategory(category: string): Promise<Product[]> {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/lib/i18n";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
 import { 
   DollarSign, 
   Package, 
@@ -24,7 +26,8 @@ import {
   Trash2,
   Layers,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  Search
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -115,6 +118,8 @@ export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+  const [userSearch, setUserSearch] = useState("");
+  const [customerSearch, setCustomerSearch] = useState("");
 
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
     queryKey: ["/api/admin/stats"],
@@ -863,6 +868,16 @@ export default function Admin() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="relative mb-4">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder={isRTL ? "البحث عن مستخدم..." : "Search users..."}
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  className="pl-10"
+                  data-testid="input-search-users"
+                />
+              </div>
               {usersLoading ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
@@ -871,7 +886,14 @@ export default function Admin() {
                 </div>
               ) : allUsers && allUsers.length > 0 ? (
                 <div className="space-y-4">
-                  {allUsers.map((u) => (
+                  {allUsers
+                    .filter((u) => {
+                      if (!userSearch) return true;
+                      const searchLower = userSearch.toLowerCase();
+                      const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
+                      return fullName.includes(searchLower) || (u.email?.toLowerCase().includes(searchLower) ?? false);
+                    })
+                    .map((u) => (
                     <div
                       key={u.id}
                       className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4"
@@ -932,6 +954,16 @@ export default function Admin() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="relative mb-4">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder={isRTL ? "البحث عن عميل..." : "Search customers..."}
+                  value={customerSearch}
+                  onChange={(e) => setCustomerSearch(e.target.value)}
+                  className="pl-10"
+                  data-testid="input-search-customers"
+                />
+              </div>
               {customersLoading ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
@@ -940,7 +972,18 @@ export default function Admin() {
                 </div>
               ) : allCustomers && allCustomers.length > 0 ? (
                 <div className="space-y-4">
-                  {allCustomers.map((customer) => (
+                  {allCustomers
+                    .filter((customer) => {
+                      if (!customerSearch) return true;
+                      const searchLower = customerSearch.toLowerCase();
+                      return (
+                        (customer.name?.toLowerCase().includes(searchLower) ?? false) ||
+                        customer.email.toLowerCase().includes(searchLower) ||
+                        (customer.phone?.toLowerCase().includes(searchLower) ?? false) ||
+                        (customer.country?.toLowerCase().includes(searchLower) ?? false)
+                      );
+                    })
+                    .map((customer) => (
                     <div
                       key={customer.id}
                       className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4"

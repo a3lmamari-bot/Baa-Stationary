@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Hero } from "@/components/Hero";
@@ -31,6 +31,10 @@ export default function Home() {
 
   const { data: featuredProducts } = useQuery<Product[]>({
     queryKey: ["/api/products/featured"],
+  });
+
+  const { data: bestSellers, isLoading: bestSellersLoading } = useQuery<Product[]>({
+    queryKey: ["/api/products/best-sellers"],
   });
 
   const { data: reviews } = useQuery<Review[]>({
@@ -105,6 +109,51 @@ export default function Home() {
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
                 {language === "ar" ? "لا توجد منتجات مميزة" : "No featured products yet"}
+              </p>
+              <Link href="/shop">
+                <Button>{t("hero.explore")}</Button>
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Best Sellers Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-2">
+              <TrendingUp className="h-6 w-6 text-accent" />
+              {language === "ar" ? "الأكثر مبيعاً" : "Best Sellers"}
+            </h2>
+            <Link href="/shop">
+              <Button variant="ghost" className="gap-2 group">
+                {language === "ar" ? "عرض الكل" : "View All"}
+                <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+              </Button>
+            </Link>
+          </div>
+
+          {bestSellersLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-4">
+                  <Skeleton className="aspect-[3/4] w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ))}
+            </div>
+          ) : bestSellers && bestSellers.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {bestSellers.slice(0, 8).map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground mb-4">
+                {language === "ar" ? "لا توجد منتجات مباعة بعد" : "No sales data yet"}
               </p>
               <Link href="/shop">
                 <Button>{t("hero.explore")}</Button>
