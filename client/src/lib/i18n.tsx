@@ -116,12 +116,12 @@ export const translations: Translations = {
   "general.kg": { en: "kg", ar: "كجم" },
   
   // Value Props
-  "value.freeShipping": { en: "Free Shipping", ar: "شحن مجاني" },
-  "value.freeShippingDesc": { en: "On orders over $50", ar: "للطلبات أكثر من 50 دولار" },
+  "value.worldwide": { en: "Worldwide Shipping", ar: "شحن دولي" },
+  "value.worldwideDesc": { en: "Delivering to 70+ countries", ar: "نوصل إلى أكثر من 70 دولة" },
   "value.quality": { en: "Premium Quality", ar: "جودة عالية" },
   "value.qualityDesc": { en: "Curated stationery selection", ar: "تشكيلة قرطاسية مختارة" },
-  "value.support": { en: "24/7 Support", ar: "دعم على مدار الساعة" },
-  "value.supportDesc": { en: "We're here to help", ar: "نحن هنا لمساعدتك" },
+  "value.secure": { en: "Secure Payments", ar: "دفع آمن" },
+  "value.secureDesc": { en: "Visa, Mastercard & PayPal", ar: "فيزا، ماستركارد وباي بال" },
 };
 
 interface LanguageContextType {

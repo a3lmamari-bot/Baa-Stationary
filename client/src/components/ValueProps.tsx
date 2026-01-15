@@ -1,4 +1,4 @@
-import { Truck, Award, Headphones } from "lucide-react";
+import { Globe, Award, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 export function ValueProps() {
@@ -6,9 +6,9 @@ export function ValueProps() {
 
   const props = [
     {
-      icon: Truck,
-      title: t("value.freeShipping"),
-      description: t("value.freeShippingDesc"),
+      icon: Globe,
+      title: t("value.worldwide"),
+      description: t("value.worldwideDesc"),
     },
     {
       icon: Award,
@@ -16,9 +16,9 @@ export function ValueProps() {
       description: t("value.qualityDesc"),
     },
     {
-      icon: Headphones,
-      title: t("value.support"),
-      description: t("value.supportDesc"),
+      icon: ShieldCheck,
+      title: t("value.secure"),
+      description: t("value.secureDesc"),
     },
   ];
 

@@ -30,7 +30,7 @@ export function Footer() {
             </p>
             <div className="flex gap-3">
               <a
-                href="https://instagram.com/baastationary"
+                href="https://instagram.com/baa.stationery"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover-elevate p-2 rounded-md bg-muted"
@@ -39,7 +39,7 @@ export function Footer() {
                 <Instagram className="h-5 w-5" />
               </a>
               <a
-                href="mailto:contact@baastationary.com"
+                href="mailto:b3sho1111@gmail.com"
                 className="hover-elevate p-2 rounded-md bg-muted"
                 data-testid="link-email"
               >
@@ -102,7 +102,7 @@ export function Footer() {
             </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Phone className="h-4 w-4" />
-              <span dir="ltr">+966 50 123 4567</span>
+              <span dir="ltr">+968 77277934</span>
             </div>
           </div>
         </div>
