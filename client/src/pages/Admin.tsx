@@ -19,7 +19,8 @@ import {
   Plus,
   Edit,
   Mail,
-  Phone
+  Phone,
+  X
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -372,6 +373,10 @@ export default function Admin() {
           <TabsTrigger value="customers" data-testid="tab-customers">
             <Users className="h-4 w-4 mr-2" />
             {isRTL ? "العملاء" : "Customers"}
+          </TabsTrigger>
+          <TabsTrigger value="featured" data-testid="tab-featured">
+            <Star className="h-4 w-4 mr-2" />
+            {isRTL ? "المنتجات المميزة" : "Featured"}
           </TabsTrigger>
           <TabsTrigger value="products" data-testid="tab-products">
             <Package className="h-4 w-4 mr-2" />
@@ -788,6 +793,171 @@ export default function Admin() {
                   {isRTL ? "لا يوجد عملاء بعد" : "No customers yet"}
                 </p>
               )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="featured">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Star className="h-5 w-5" />
+                {isRTL ? "المنتجات المميزة على الصفحة الرئيسية" : "Featured Products on Homepage"}
+              </CardTitle>
+              <CardDescription>
+                {isRTL 
+                  ? "إدارة المنتجات التي تظهر في قسم المنتجات المميزة على الصفحة الرئيسية" 
+                  : "Manage products that appear in the Featured Products section on the homepage"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Currently Featured Products */}
+              <div>
+                <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                  <Star className="h-5 w-5 fill-current text-accent" />
+                  {isRTL ? "المنتجات المميزة حالياً" : "Currently Featured"}
+                  <Badge variant="secondary">
+                    {allProducts?.filter(p => p.featured).length || 0}
+                  </Badge>
+                </h3>
+                {productsLoading ? (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-24" />
+                    ))}
+                  </div>
+                ) : allProducts?.filter(p => p.featured).length ? (
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {allProducts.filter(p => p.featured).map((product) => (
+                      <div
+                        key={product.id}
+                        className="flex items-center justify-between p-4 border rounded-lg bg-accent/10"
+                        data-testid={`featured-product-${product.id}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          {product.images?.[0] ? (
+                            <img 
+                              src={product.images[0]} 
+                              alt={isRTL ? product.nameAr : product.nameEn}
+                              className="w-12 h-12 object-cover rounded"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 bg-muted rounded flex items-center justify-center">
+                              <Package className="h-6 w-6 text-muted-foreground" />
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-medium text-sm">
+                              {isRTL ? product.nameAr : product.nameEn}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              ${parseFloat(product.price).toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => toggleFeaturedMutation.mutate({ 
+                            productId: product.id, 
+                            featured: false 
+                          })}
+                          disabled={toggleFeaturedMutation.isPending}
+                          data-testid={`button-remove-featured-${product.id}`}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 border rounded-lg bg-muted/30">
+                    <Star className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                    <p className="text-muted-foreground">
+                      {isRTL ? "لا توجد منتجات مميزة. أضف منتجات من القائمة أدناه." : "No featured products. Add some from the list below."}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Available Products to Feature */}
+              <div>
+                <h3 className="text-lg font-semibold mb-3">
+                  {isRTL ? "المنتجات المتاحة للتمييز" : "Available Products to Feature"}
+                </h3>
+                {productsLoading ? (
+                  <div className="space-y-2">
+                    {[1, 2, 3, 4].map((i) => (
+                      <Skeleton key={i} className="h-16" />
+                    ))}
+                  </div>
+                ) : allProducts?.filter(p => !p.featured).length ? (
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
+                    {allProducts.filter(p => !p.featured).map((product) => (
+                      <div
+                        key={product.id}
+                        className="flex items-center justify-between p-3 border rounded-lg hover-elevate"
+                        data-testid={`available-product-${product.id}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          {product.images?.[0] ? (
+                            <img 
+                              src={product.images[0]} 
+                              alt={isRTL ? product.nameAr : product.nameEn}
+                              className="w-10 h-10 object-cover rounded"
+                            />
+                          ) : (
+                            <div className="w-10 h-10 bg-muted rounded flex items-center justify-center">
+                              <Package className="h-5 w-5 text-muted-foreground" />
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-medium text-sm">
+                              {isRTL ? product.nameAr : product.nameEn}
+                            </p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs text-muted-foreground">
+                                ${parseFloat(product.price).toFixed(2)} • {product.category}
+                              </p>
+                              {!product.inStock && (
+                                <Badge variant="destructive" className="text-xs">
+                                  {isRTL ? "نفذ" : "Out"}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => toggleFeaturedMutation.mutate({ 
+                              productId: product.id, 
+                              featured: true 
+                            })}
+                            disabled={toggleFeaturedMutation.isPending}
+                            data-testid={`button-add-featured-${product.id}`}
+                          >
+                            <Plus className="h-4 w-4 mr-1" />
+                            {isRTL ? "تمييز" : "Feature"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setLocation(`/admin/products/${product.id}`)}
+                            data-testid={`button-edit-available-${product.id}`}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-muted-foreground py-4">
+                    {isRTL ? "جميع المنتجات مميزة بالفعل" : "All products are already featured"}
+                  </p>
+                )}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

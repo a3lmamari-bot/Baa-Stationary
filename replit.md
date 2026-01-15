@@ -116,6 +116,15 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added Featured Products Management in Admin Dashboard
+  - New "Featured" tab in admin dashboard to control homepage featured section
+  - Shows "Currently Featured" products with easy removal (X button)
+  - Shows "Available Products to Feature" list with "Feature" button
+  - Product thumbnails displayed for easy identification
+  - Quick edit access from featured management view
+  - Instant cache invalidation for immediate UI updates
+  - Full RTL support for Arabic language
+
 - January 15, 2026: Enhanced Admin Dashboard with Full Product CRUD
   - Added Product Edit page at /admin/products/:id with:
     - Full product creation with all fields
