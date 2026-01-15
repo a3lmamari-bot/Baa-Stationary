@@ -240,9 +240,9 @@ export async function registerRoutes(
   // Create review
   app.post("/api/reviews", async (req, res) => {
     try {
-      const { productId, customerId, customerName, rating, comment } = req.body;
+      const { productId, customerId, customerName, customerEmail, rating, comment } = req.body;
       
-      if (!productId || !customerName || !rating) {
+      if (!productId || !customerName || !customerEmail || !rating) {
         return res.status(400).json({ error: "Missing required fields" });
       }
       
@@ -250,6 +250,7 @@ export async function registerRoutes(
         productId,
         customerId: customerId || null,
         customerName,
+        customerEmail,
         rating: parseInt(rating),
         comment: comment || null,
       });
