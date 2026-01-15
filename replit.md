@@ -103,7 +103,9 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `GET /api/admin/orders-detailed` - Orders with customer details
 - `GET /api/admin/revenue-detailed` - Detailed revenue breakdown
 - `PATCH /api/admin/orders/:id/status` - Update order status
+- `DELETE /api/admin/orders/:id` - Delete order
 - `GET /api/admin/users` - All users
+- `DELETE /api/admin/customers/:id` - Delete customer
 - `PATCH /api/admin/users/:id/toggle-admin` - Toggle admin status
 - `GET /api/admin/customers` - All customers
 - `POST /api/admin/products` - Create product
@@ -120,6 +122,12 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added Delete Buttons and Enhanced Revenue Timestamps
+  - Delete button for orders in Orders tab with confirmation dialog
+  - Delete button for customers in Customers tab with confirmation dialog
+  - Revenue tab now shows full timestamps (weekday, date, and time)
+  - Added DELETE /api/admin/orders/:id and DELETE /api/admin/customers/:id endpoints
+
 - January 15, 2026: Added Categories Management in Admin Dashboard
   - New "Categories" tab for full category CRUD operations
   - Add, edit, and delete categories with bilingual names
