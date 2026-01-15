@@ -20,7 +20,8 @@ import {
   Edit,
   Mail,
   Phone,
-  X
+  X,
+  Trash2
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -199,6 +200,24 @@ export default function Admin() {
     onError: () => {
       toast({ 
         title: isRTL ? "فشل في تحديث المميز" : "Failed to update featured", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const deleteProductMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      return apiRequest("DELETE", `/api/admin/products/${productId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products/featured"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      toast({ title: isRTL ? "تم حذف المنتج" : "Product deleted" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في حذف المنتج" : "Failed to delete product", 
         variant: "destructive" 
       });
     }
@@ -1053,6 +1072,20 @@ export default function Admin() {
                           data-testid={`button-edit-${product.id}`}
                         >
                           <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => {
+                            if (window.confirm(isRTL ? "هل أنت متأكد من حذف هذا المنتج؟" : "Are you sure you want to delete this product?")) {
+                              deleteProductMutation.mutate(product.id);
+                            }
+                          }}
+                          disabled={deleteProductMutation.isPending}
+                          data-testid={`button-delete-${product.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
