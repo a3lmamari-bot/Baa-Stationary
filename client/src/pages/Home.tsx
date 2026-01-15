@@ -95,16 +95,16 @@ export default function Home() {
                 </div>
               ))}
             </div>
-          ) : displayProducts.length > 0 ? (
+          ) : displayFeatured.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {displayProducts.map((product) => (
+              {displayFeatured.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           ) : (
             <div className="text-center py-12">
               <p className="text-muted-foreground mb-4">
-                {language === "ar" ? "لا توجد منتجات بعد" : "No products yet"}
+                {language === "ar" ? "لا توجد منتجات مميزة" : "No featured products yet"}
               </p>
               <Link href="/shop">
                 <Button>{t("hero.explore")}</Button>
