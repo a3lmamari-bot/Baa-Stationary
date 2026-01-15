@@ -109,7 +109,7 @@ export default function Admin() {
 
   const toggleAdminMutation = useMutation({
     mutationFn: async (userId: string) => {
-      return apiRequest(`/api/admin/users/${userId}/toggle-admin`, { method: "PATCH" });
+      return apiRequest("PATCH", `/api/admin/users/${userId}/toggle-admin`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -125,10 +125,7 @@ export default function Admin() {
 
   const updateOrderStatusMutation = useMutation({
     mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
-      return apiRequest(`/api/admin/orders/${orderId}/status`, { 
-        method: "PATCH",
-        body: JSON.stringify({ status })
-      });
+      return apiRequest("PATCH", `/api/admin/orders/${orderId}/status`, { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
@@ -138,10 +135,7 @@ export default function Admin() {
 
   const toggleStockMutation = useMutation({
     mutationFn: async ({ productId, inStock }: { productId: string; inStock: boolean }) => {
-      return apiRequest(`/api/admin/products/${productId}`, { 
-        method: "PATCH",
-        body: JSON.stringify({ inStock })
-      });
+      return apiRequest("PATCH", `/api/admin/products/${productId}`, { inStock });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
