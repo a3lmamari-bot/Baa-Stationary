@@ -225,17 +225,21 @@ export function Header() {
                     <p className="text-xs text-muted-foreground">{user.email}</p>
                   </div>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/account" className="flex items-center gap-2 cursor-pointer" data-testid="link-account">
+                      <User className="h-4 w-4" />
+                      {language === "ar" ? "حسابي" : "My Account"}
+                    </Link>
+                  </DropdownMenuItem>
                   {user.isAdmin && (
-                    <>
-                      <DropdownMenuItem asChild>
-                        <Link href="/admin" className="flex items-center gap-2 cursor-pointer" data-testid="link-admin">
-                          <Shield className="h-4 w-4" />
-                          {language === "ar" ? "لوحة التحكم" : "Admin Dashboard"}
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin" className="flex items-center gap-2 cursor-pointer" data-testid="link-admin">
+                        <Shield className="h-4 w-4" />
+                        {language === "ar" ? "لوحة التحكم" : "Admin Dashboard"}
+                      </Link>
+                    </DropdownMenuItem>
                   )}
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <a href="/api/logout" className="flex items-center gap-2 cursor-pointer text-destructive" data-testid="button-logout">
                       <LogOut className="h-4 w-4" />
@@ -245,14 +249,14 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button variant="outline" size="sm" asChild data-testid="button-login">
-                <a href="/api/login" className="flex items-center gap-2">
+              <Link href="/account">
+                <Button variant="outline" size="sm" className="flex items-center gap-2" data-testid="button-login">
                   <User className="h-4 w-4" />
                   <span className="hidden sm:inline">
                     {language === "ar" ? "تسجيل الدخول" : "Log In"}
                   </span>
-                </a>
-              </Button>
+                </Button>
+              </Link>
             )}
           </div>
         </div>
