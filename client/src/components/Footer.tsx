@@ -9,9 +9,10 @@ import logoColor from "@assets/IMG_9323_1768460557880.PNG";
 export function Footer() {
   const { t, language } = useLanguage();
   const currentYear = new Date().getFullYear();
+  const isRTL = language === "ar";
 
   return (
-    <footer className="bg-card border-t mt-auto">
+    <footer className="bg-card border-t mt-auto" dir={isRTL ? "rtl" : "ltr"}>
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
@@ -108,11 +109,11 @@ export function Footer() {
 
         <Separator className="my-8" />
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground ${isRTL ? "sm:flex-row-reverse" : ""}`}>
           <p>
             © {currentYear} {language === "ar" ? "قرطاسية باء" : "Baa Stationary"}. {t("footer.copyright")}.
           </p>
-          <div className="flex items-center gap-4">
+          <div className={`flex items-center gap-4 ${isRTL ? "flex-row-reverse" : ""}`}>
             <Link href="/privacy" className="hover:text-foreground transition-colors">
               {t("footer.privacyPolicy")}
             </Link>

@@ -48,10 +48,12 @@ export function Header() {
     return user.email?.[0]?.toUpperCase() || "U";
   };
 
+  const isRTL = language === "ar";
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60" dir={isRTL ? "rtl" : "ltr"}>
       <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between gap-4">
+        <div className={`flex h-16 items-center justify-between gap-4 ${isRTL ? "flex-row-reverse" : ""}`}>
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -90,7 +92,7 @@ export function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className={`hidden md:flex items-center gap-6 ${isRTL ? "flex-row-reverse" : ""}`}>
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} data-testid={`link-nav-${link.href.replace("/", "") || "home"}`}>
                 <span className={`text-sm font-medium transition-colors hover:text-primary ${
@@ -105,18 +107,18 @@ export function Header() {
           {/* Search Bar - Desktop */}
           <div className="hidden lg:flex flex-1 max-w-sm mx-4">
             <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className={`absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground ${isRTL ? "right-3" : "left-3"}`} />
               <Input
                 type="search"
                 placeholder={t("nav.search")}
-                className="pl-10 bg-muted/50"
+                className={`bg-muted/50 ${isRTL ? "pr-10" : "pl-10"}`}
                 data-testid="input-search"
               />
             </div>
           </div>
 
           {/* Right Side Actions */}
-          <div className="flex items-center gap-2">
+          <div className={`flex items-center gap-2 ${isRTL ? "flex-row-reverse" : ""}`}>
             {/* Mobile Search Toggle */}
             <Button
               variant="ghost"
@@ -259,11 +261,11 @@ export function Header() {
         {searchOpen && (
           <div className="lg:hidden pb-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className={`absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground ${isRTL ? "right-3" : "left-3"}`} />
               <Input
                 type="search"
                 placeholder={t("nav.search")}
-                className="pl-10 bg-muted/50"
+                className={`bg-muted/50 ${isRTL ? "pr-10" : "pl-10"}`}
                 data-testid="input-search-mobile"
               />
             </div>
