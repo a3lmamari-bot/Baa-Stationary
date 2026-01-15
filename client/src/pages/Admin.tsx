@@ -595,41 +595,41 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="sales" className="space-y-4">
-        <TabsList className="flex-wrap h-auto gap-1 tabs-scroll w-full justify-start">
+        <TabsList className={`flex-wrap h-auto gap-1 tabs-scroll w-full ${isRTL ? "justify-end" : "justify-start"}`}>
           <TabsTrigger value="sales" data-testid="tab-sales">
-            <BarChart3 className="h-4 w-4 mr-2" />
+            <BarChart3 className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "المبيعات" : "Sales"}
           </TabsTrigger>
           <TabsTrigger value="revenue" data-testid="tab-revenue">
-            <DollarSign className="h-4 w-4 mr-2" />
+            <DollarSign className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "الإيرادات" : "Revenue"}
           </TabsTrigger>
           <TabsTrigger value="orders" data-testid="tab-orders">
-            <ShoppingCart className="h-4 w-4 mr-2" />
+            <ShoppingCart className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "الطلبات" : "Orders"}
           </TabsTrigger>
           <TabsTrigger value="users" data-testid="tab-users">
-            <Shield className="h-4 w-4 mr-2" />
+            <Shield className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "المستخدمين" : "Users"}
           </TabsTrigger>
           <TabsTrigger value="customers" data-testid="tab-customers">
-            <Users className="h-4 w-4 mr-2" />
+            <Users className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "العملاء" : "Customers"}
           </TabsTrigger>
           <TabsTrigger value="featured" data-testid="tab-featured">
-            <Star className="h-4 w-4 mr-2" />
+            <Star className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "المنتجات المميزة" : "Featured"}
           </TabsTrigger>
           <TabsTrigger value="products" data-testid="tab-products">
-            <Package className="h-4 w-4 mr-2" />
+            <Package className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "المنتجات" : "Products"}
           </TabsTrigger>
           <TabsTrigger value="categories" data-testid="tab-categories">
-            <Layers className="h-4 w-4 mr-2" />
+            <Layers className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "الفئات" : "Categories"}
           </TabsTrigger>
           <TabsTrigger value="reviews" data-testid="tab-reviews">
-            <MessageSquare className="h-4 w-4 mr-2" />
+            <MessageSquare className={`h-4 w-4 ${isRTL ? "ml-2" : "mr-2"}`} />
             {isRTL ? "التعليقات" : "Reviews"}
           </TabsTrigger>
         </TabsList>
