@@ -152,12 +152,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllCategories(): Promise<Category[]> {
-    return db.select().from(categories);
+    return db.select().from(categories).orderBy(categories.sortOrder);
   }
 
   async createCategory(category: InsertCategory): Promise<Category> {
-    const [created] = await db.insert(categories).values(category).returning();
+    const maxOrder = await db.select({ max: sql<number>`COALESCE(MAX(${categories.sortOrder}), 0)` }).from(categories);
+    const nextOrder = (maxOrder[0]?.max || 0) + 1;
+    const [created] = await db.insert(categories).values({ ...category, sortOrder: nextOrder }).returning();
     return created;
+  }
+
+  async updateCategory(id: string, data: Partial<InsertCategory>): Promise<Category | undefined> {
+    const [updated] = await db.update(categories).set(data).where(eq(categories.id, id)).returning();
+    return updated;
+  }
+
+  async deleteCategory(id: string): Promise<void> {
+    await db.delete(categories).where(eq(categories.id, id));
+  }
+
+  async reorderCategories(orderedIds: string[]): Promise<void> {
+    for (let i = 0; i < orderedIds.length; i++) {
+      await db.update(categories).set({ sortOrder: i }).where(eq(categories.id, orderedIds[i]));
+    }
   }
 
   // Reviews

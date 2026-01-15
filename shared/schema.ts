@@ -54,6 +54,7 @@ export const categories = pgTable("categories", {
   descriptionAr: text("description_ar"),
   image: text("image"),
   slug: text("slug").notNull().unique(),
+  sortOrder: integer("sort_order").default(0),
 });
 
 export const insertCategorySchema = createInsertSchema(categories).omit({ id: true });
