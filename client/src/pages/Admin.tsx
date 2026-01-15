@@ -595,7 +595,7 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="sales" className="space-y-4">
-        <TabsList className="flex-wrap h-auto gap-1">
+        <TabsList className="flex-wrap h-auto gap-1 tabs-scroll w-full justify-start">
           <TabsTrigger value="sales" data-testid="tab-sales">
             <BarChart3 className="h-4 w-4 mr-2" />
             {isRTL ? "المبيعات" : "Sales"}

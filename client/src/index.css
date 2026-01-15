@@ -296,4 +296,59 @@
   .star-empty {
     color: hsl(var(--muted-foreground) / 0.3);
   }
+
+  /* Responsive table wrapper */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Touch-friendly targets */
+  @media (max-width: 640px) {
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+
+  /* Better mobile form inputs */
+  @media (max-width: 640px) {
+    input, select, textarea, button {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Prevent horizontal scroll on mobile */
+  .no-scroll-x {
+    overflow-x: hidden;
+  }
+
+  /* Mobile-friendly cards */
+  @media (max-width: 640px) {
+    .mobile-stack {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+
+  /* Better scrolling for tabs on mobile */
+  .tabs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Safe area padding for mobile devices */
+  @supports (padding: max(0px)) {
+    .safe-area-padding {
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+  }
 }

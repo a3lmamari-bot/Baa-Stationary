@@ -158,12 +158,12 @@ export default function ProductDetail() {
 
           {/* Thumbnails */}
           {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-2">
+            <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
               {images.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => setSelectedImageIndex(idx)}
-                  className={`w-20 h-20 flex-shrink-0 rounded-md overflow-hidden border-2 transition-all ${
+                  className={`w-16 h-16 md:w-20 md:h-20 flex-shrink-0 rounded-md overflow-hidden border-2 transition-all touch-target ${
                     idx === selectedImageIndex
                       ? "border-primary"
                       : "border-transparent opacity-70 hover:opacity-100"
@@ -180,7 +180,7 @@ export default function ProductDetail() {
         {/* Product Info */}
         <div className="space-y-6">
           <div>
-            <h1 className="text-3xl font-bold mb-2" data-testid="text-product-title">
+            <h1 className="text-2xl md:text-3xl font-bold mb-2" data-testid="text-product-title">
               {name}
             </h1>
             
@@ -194,7 +194,7 @@ export default function ProductDetail() {
               </div>
             )}
 
-            <p className="text-3xl font-bold text-primary" data-testid="text-product-price">
+            <p className="text-2xl md:text-3xl font-bold text-primary" data-testid="text-product-price">
               {formatPrice(price)}
             </p>
           </div>
