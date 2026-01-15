@@ -74,12 +74,6 @@ export function Footer() {
               <Link href="/returns" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 {t("footer.returns")}
               </Link>
-              <Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {t("footer.privacyPolicy")}
-              </Link>
-              <Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {t("footer.terms")}
-              </Link>
             </nav>
           </div>
 
