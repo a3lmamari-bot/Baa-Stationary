@@ -337,6 +337,26 @@ export async function registerRoutes(
     }
   });
   
+  // Get orders with customer details (admin)
+  app.get("/api/admin/orders-detailed", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const ordersWithCustomers = await storage.getOrdersWithCustomers();
+      res.json(ordersWithCustomers);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get detailed orders" });
+    }
+  });
+  
+  // Get detailed revenue breakdown (admin)
+  app.get("/api/admin/revenue-detailed", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const revenue = await storage.getDetailedRevenue();
+      res.json(revenue);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get detailed revenue" });
+    }
+  });
+  
   // Update order status (admin)
   app.patch("/api/admin/orders/:id/status", isAuthenticated, isAdmin, async (req, res) => {
     try {

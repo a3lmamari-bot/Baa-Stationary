@@ -38,7 +38,9 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 │   │   │   ├── Shop.tsx      # Product listing with filters
 │   │   │   ├── ProductDetail.tsx   # Product details
 │   │   │   ├── Categories.tsx      # Category listing
-│   │   │   └── Checkout.tsx        # Checkout flow
+│   │   │   ├── Checkout.tsx        # Checkout flow
+│   │   │   ├── Admin.tsx           # Admin dashboard
+│   │   │   └── ProductEdit.tsx     # Product CRUD (add/edit/delete)
 │   │   └── App.tsx           # Main app component with routing
 ├── server/
 │   ├── routes.ts     # API endpoints
@@ -98,10 +100,15 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `GET /api/admin/stats` - Dashboard statistics
 - `GET /api/admin/product-sales` - Product sales analytics
 - `GET /api/admin/orders` - All orders
+- `GET /api/admin/orders-detailed` - Orders with customer details
+- `GET /api/admin/revenue-detailed` - Detailed revenue breakdown
 - `PATCH /api/admin/orders/:id/status` - Update order status
 - `GET /api/admin/users` - All users
 - `PATCH /api/admin/users/:id/toggle-admin` - Toggle admin status
 - `GET /api/admin/customers` - All customers
+- `POST /api/admin/products` - Create product
+- `PATCH /api/admin/products/:id` - Update product
+- `DELETE /api/admin/products/:id` - Delete product
 
 ## Development
 - Run `npm run dev` to start the development server
@@ -109,6 +116,25 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Enhanced Admin Dashboard with Full Product CRUD
+  - Added Product Edit page at /admin/products/:id with:
+    - Full product creation with all fields
+    - Edit existing products (names, descriptions, price, weight, category, images)
+    - Delete products with confirmation
+    - Toggle stock and featured status
+    - Form validation using react-hook-form with zodResolver
+  - Enhanced Revenue tab with detailed breakdown:
+    - Shows each order with items purchased
+    - Revenue source (which products generated revenue)
+    - Customer information (name, email)
+  - Enhanced Orders tab with customer contact:
+    - Customer details (name, email, phone, country)
+    - Order items breakdown
+    - Multiple status options (Pending, Shipped, Completed)
+  - Added new API endpoints:
+    - GET /api/admin/orders-detailed - Orders with customer info
+    - GET /api/admin/revenue-detailed - Detailed revenue breakdown
+
 - January 15, 2026: Added Replit Auth and Admin Dashboard
   - Integrated Replit Auth (Google, GitHub, X, Apple, email/password)
   - Added isAdmin field to users table for role-based access

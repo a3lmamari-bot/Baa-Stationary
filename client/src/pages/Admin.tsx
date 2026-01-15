@@ -15,10 +15,15 @@ import {
   Shield,
   ShieldOff,
   BarChart3,
-  Star
+  Star,
+  Plus,
+  Edit,
+  Mail,
+  Phone
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 interface AdminStats {
   totalRevenue: number;
@@ -41,6 +46,21 @@ interface Order {
   total: string;
   status: string;
   createdAt: string;
+}
+
+interface OrderWithCustomer extends Order {
+  customer: Customer | null;
+}
+
+interface RevenueDetail {
+  orderId: string;
+  orderDate: string | null;
+  customerId: string;
+  customerEmail: string;
+  customerName: string;
+  items: Array<{ productId: string; productName: string; quantity: number; price: number }>;
+  total: string;
+  status: string;
 }
 
 interface User {
@@ -77,6 +97,7 @@ export default function Admin() {
   const isRTL = language === "ar";
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
     queryKey: ["/api/admin/stats"],
@@ -88,8 +109,13 @@ export default function Admin() {
     enabled: isAuthenticated,
   });
 
-  const { data: allOrders, isLoading: ordersLoading } = useQuery<Order[]>({
-    queryKey: ["/api/admin/orders"],
+  const { data: allOrders, isLoading: ordersLoading } = useQuery<OrderWithCustomer[]>({
+    queryKey: ["/api/admin/orders-detailed"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: revenueDetails, isLoading: revenueLoading } = useQuery<RevenueDetail[]>({
+    queryKey: ["/api/admin/revenue-detailed"],
     enabled: isAuthenticated,
   });
 
@@ -130,7 +156,16 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders-detailed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/revenue-detailed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
       toast({ title: isRTL ? "تم تحديث حالة الطلب" : "Order status updated" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في تحديث حالة الطلب" : "Failed to update order status", 
+        variant: "destructive" 
+      });
     }
   });
 
@@ -317,10 +352,14 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="sales" className="space-y-4">
-        <TabsList>
+        <TabsList className="flex-wrap h-auto gap-1">
           <TabsTrigger value="sales" data-testid="tab-sales">
             <BarChart3 className="h-4 w-4 mr-2" />
             {isRTL ? "المبيعات" : "Sales"}
+          </TabsTrigger>
+          <TabsTrigger value="revenue" data-testid="tab-revenue">
+            <DollarSign className="h-4 w-4 mr-2" />
+            {isRTL ? "الإيرادات" : "Revenue"}
           </TabsTrigger>
           <TabsTrigger value="orders" data-testid="tab-orders">
             <ShoppingCart className="h-4 w-4 mr-2" />
@@ -390,65 +429,243 @@ export default function Admin() {
           </Card>
         </TabsContent>
 
+        <TabsContent value="revenue">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5" />
+                {isRTL ? "تفاصيل الإيرادات" : "Revenue Details"}
+              </CardTitle>
+              <CardDescription>
+                {isRTL ? "عرض تفصيلي للإيرادات ومصادرها" : "Detailed view of revenue and its sources"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {revenueLoading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-24" />
+                  ))}
+                </div>
+              ) : revenueDetails && revenueDetails.length > 0 ? (
+                <div className="space-y-4">
+                  {revenueDetails.map((detail) => (
+                    <div
+                      key={detail.orderId}
+                      className="p-4 border rounded-lg space-y-3"
+                      data-testid={`row-revenue-${detail.orderId}`}
+                    >
+                      <div className="flex items-start justify-between flex-wrap gap-4">
+                        <div>
+                          <p className="font-medium">
+                            {isRTL ? "طلب #" : "Order #"}{detail.orderId.slice(0, 8)}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {detail.orderDate 
+                              ? new Date(detail.orderDate).toLocaleDateString(isRTL ? "ar" : "en", {
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric'
+                                })
+                              : (isRTL ? "تاريخ غير معروف" : "Unknown date")
+                            }
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-lg">${parseFloat(detail.total).toFixed(2)}</p>
+                          <Badge 
+                            variant={detail.status === "completed" ? "default" : "secondary"}
+                            className="text-xs"
+                          >
+                            {detail.status === "completed" ? (isRTL ? "مكتمل" : "Completed") :
+                             detail.status === "pending" ? (isRTL ? "قيد الانتظار" : "Pending") :
+                             detail.status}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <div className="bg-muted/50 rounded-md p-3">
+                        <p className="font-medium text-sm mb-2">{isRTL ? "مصدر الإيرادات:" : "Revenue Source:"}</p>
+                        <div className="space-y-2">
+                          {detail.items.map((item, idx) => (
+                            <div key={idx} className="flex justify-between text-sm">
+                              <span>
+                                {item.productName} 
+                                <span className="text-muted-foreground"> x{item.quantity}</span>
+                              </span>
+                              <span className="font-medium">
+                                ${(item.price * item.quantity).toFixed(2)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2 border-t">
+                        <span>{isRTL ? "العميل:" : "Customer:"}</span>
+                        <span className="font-medium text-foreground">
+                          {detail.customerName !== "Unknown" ? detail.customerName : detail.customerEmail}
+                        </span>
+                        {detail.customerEmail && detail.customerEmail !== "Unknown" && (
+                          <span className="flex items-center gap-1">
+                            <Mail className="h-3 w-3" />
+                            {detail.customerEmail}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-muted-foreground py-8">
+                  {isRTL ? "لا توجد إيرادات بعد" : "No revenue yet"}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="orders">
           <Card>
             <CardHeader>
               <CardTitle>{isRTL ? "جميع الطلبات" : "All Orders"}</CardTitle>
               <CardDescription>
-                {isRTL ? "إدارة وتتبع جميع الطلبات" : "Manage and track all orders"}
+                {isRTL ? "إدارة وتتبع جميع الطلبات مع بيانات العملاء" : "Manage and track all orders with customer details"}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {ordersLoading ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-20" />
+                    <Skeleton key={i} className="h-32" />
                   ))}
                 </div>
               ) : allOrders && allOrders.length > 0 ? (
                 <div className="space-y-4">
-                  {allOrders.map((order) => (
-                    <div
-                      key={order.id}
-                      className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4"
-                      data-testid={`row-order-${order.id}`}
-                    >
-                      <div>
-                        <p className="font-medium">
-                          {isRTL ? "طلب #" : "Order #"}{order.id.slice(0, 8)}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(order.createdAt).toLocaleDateString(isRTL ? "ar" : "en")}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-4 flex-wrap">
-                        <Badge 
-                          variant={
-                            order.status === "completed" ? "default" :
-                            order.status === "pending" ? "secondary" :
-                            "outline"
-                          }
-                        >
-                          {order.status}
-                        </Badge>
-                        <span className="font-bold">${order.total}</span>
-                        <div className="flex gap-2">
+                  {allOrders.map((order) => {
+                    const orderItems = Array.isArray(order.items) ? order.items : [];
+                    return (
+                      <div
+                        key={order.id}
+                        className="p-4 border rounded-lg space-y-3"
+                        data-testid={`row-order-${order.id}`}
+                      >
+                        <div className="flex items-start justify-between flex-wrap gap-4">
+                          <div>
+                            <p className="font-medium text-lg">
+                              {isRTL ? "طلب #" : "Order #"}{order.id.slice(0, 8)}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(order.createdAt).toLocaleDateString(isRTL ? "ar" : "en", {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <Badge 
+                              variant={
+                                order.status === "completed" ? "default" :
+                                order.status === "pending" ? "secondary" :
+                                order.status === "shipped" ? "outline" :
+                                "destructive"
+                              }
+                            >
+                              {order.status === "completed" ? (isRTL ? "مكتمل" : "Completed") :
+                               order.status === "pending" ? (isRTL ? "قيد الانتظار" : "Pending") :
+                               order.status === "shipped" ? (isRTL ? "تم الشحن" : "Shipped") :
+                               order.status}
+                            </Badge>
+                            <span className="font-bold text-lg">${order.total}</span>
+                          </div>
+                        </div>
+
+                        {order.customer && (
+                          <div className="bg-muted/50 rounded-md p-3 space-y-1">
+                            <p className="font-medium text-sm">
+                              {isRTL ? "بيانات العميل:" : "Customer Details:"}
+                            </p>
+                            <div className="flex flex-wrap gap-4 text-sm">
+                              {order.customer.name && (
+                                <span>{order.customer.name}</span>
+                              )}
+                              {order.customer.email && (
+                                <span className="flex items-center gap-1 text-muted-foreground">
+                                  <Mail className="h-3 w-3" />
+                                  {order.customer.email}
+                                </span>
+                              )}
+                              {order.customer.phone && (
+                                <span className="flex items-center gap-1 text-muted-foreground">
+                                  <Phone className="h-3 w-3" />
+                                  {order.customer.phone}
+                                </span>
+                              )}
+                              {order.customer.country && (
+                                <span className="text-muted-foreground">
+                                  {order.customer.country}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {orderItems.length > 0 && (
+                          <div className="text-sm">
+                            <p className="font-medium mb-1">{isRTL ? "المنتجات:" : "Items:"}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {orderItems.map((item: any, idx: number) => (
+                                <Badge key={idx} variant="outline" className="text-xs">
+                                  {item.nameEn || item.name || 'Product'} x{item.quantity || 1}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex gap-2 pt-2 border-t">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => updateOrderStatusMutation.mutate({ 
                               orderId: order.id, 
+                              status: "pending" 
+                            })}
+                            disabled={order.status === "pending" || updateOrderStatusMutation.isPending}
+                            data-testid={`button-pending-order-${order.id}`}
+                          >
+                            {isRTL ? "قيد الانتظار" : "Pending"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => updateOrderStatusMutation.mutate({ 
+                              orderId: order.id, 
+                              status: "shipped" 
+                            })}
+                            disabled={order.status === "shipped" || updateOrderStatusMutation.isPending}
+                            data-testid={`button-ship-order-${order.id}`}
+                          >
+                            {isRTL ? "تم الشحن" : "Shipped"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => updateOrderStatusMutation.mutate({ 
+                              orderId: order.id, 
                               status: "completed" 
                             })}
-                            disabled={order.status === "completed"}
+                            disabled={order.status === "completed" || updateOrderStatusMutation.isPending}
                             data-testid={`button-complete-order-${order.id}`}
                           >
                             {isRTL ? "إتمام" : "Complete"}
                           </Button>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-center text-muted-foreground py-8">
@@ -577,11 +794,20 @@ export default function Admin() {
 
         <TabsContent value="products">
           <Card>
-            <CardHeader>
-              <CardTitle>{isRTL ? "إدارة المنتجات" : "Product Management"}</CardTitle>
-              <CardDescription>
-                {isRTL ? "تحكم في حالة المخزون للمنتجات" : "Control stock status for products"}
-              </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
+              <div>
+                <CardTitle>{isRTL ? "إدارة المنتجات" : "Product Management"}</CardTitle>
+                <CardDescription>
+                  {isRTL ? "إضافة وتعديل وحذف المنتجات" : "Add, edit, and delete products"}
+                </CardDescription>
+              </div>
+              <Button 
+                onClick={() => setLocation("/admin/products/new")}
+                data-testid="button-add-product"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                {isRTL ? "إضافة منتج" : "Add Product"}
+              </Button>
             </CardHeader>
             <CardContent>
               {productsLoading ? (
@@ -595,8 +821,9 @@ export default function Admin() {
                   {allProducts.map((product) => (
                     <div
                       key={product.id}
-                      className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4"
+                      className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4 hover-elevate cursor-pointer"
                       data-testid={`row-product-${product.id}`}
+                      onClick={() => setLocation(`/admin/products/${product.id}`)}
                     >
                       <div>
                         <p className="font-medium">
@@ -606,7 +833,7 @@ export default function Admin() {
                           ${parseFloat(product.price).toFixed(2)} • {product.category}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
                         <Badge 
                           variant={product.inStock ? "default" : "destructive"}
                           className="gap-1"
@@ -633,8 +860,8 @@ export default function Admin() {
                           data-testid={`button-toggle-stock-${product.id}`}
                         >
                           {product.inStock 
-                            ? (isRTL ? "إخراج من المخزون" : "Out of Stock")
-                            : (isRTL ? "إضافة للمخزون" : "In Stock")
+                            ? (isRTL ? "نفذ" : "Out")
+                            : (isRTL ? "متوفر" : "Stock")
                           }
                         </Button>
                         <Button
@@ -648,19 +875,29 @@ export default function Admin() {
                           data-testid={`button-toggle-featured-${product.id}`}
                         >
                           <Star className={`h-4 w-4 ${product.featured ? "fill-current" : ""}`} />
-                          {product.featured 
-                            ? (isRTL ? "إلغاء التمييز" : "Unfeature")
-                            : (isRTL ? "تمييز" : "Feature")
-                          }
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setLocation(`/admin/products/${product.id}`)}
+                          data-testid={`button-edit-${product.id}`}
+                        >
+                          <Edit className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-center text-muted-foreground py-8">
-                  {isRTL ? "لا توجد منتجات" : "No products found"}
-                </p>
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground mb-4">
+                    {isRTL ? "لا توجد منتجات" : "No products found"}
+                  </p>
+                  <Button onClick={() => setLocation("/admin/products/new")}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    {isRTL ? "إضافة أول منتج" : "Add First Product"}
+                  </Button>
+                </div>
               )}
             </CardContent>
           </Card>

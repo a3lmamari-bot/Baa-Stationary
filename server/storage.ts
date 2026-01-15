@@ -346,6 +346,67 @@ export class DatabaseStorage implements IStorage {
   async getAllCustomers(): Promise<Customer[]> {
     return db.select().from(customers).orderBy(desc(customers.createdAt));
   }
+
+  // Get orders with customer details
+  async getOrdersWithCustomers(): Promise<Array<Order & { customer: Customer | null }>> {
+    const allOrders = await db.select().from(orders).orderBy(desc(orders.createdAt));
+    const customerIds = Array.from(new Set(allOrders.map(o => o.customerId)));
+    
+    const allCustomers = customerIds.length > 0 
+      ? await db.select().from(customers)
+      : [];
+    
+    const customerMap = new Map(allCustomers.map(c => [c.id, c]));
+    
+    return allOrders.map(order => ({
+      ...order,
+      customer: customerMap.get(order.customerId) || null
+    }));
+  }
+
+  // Get detailed revenue breakdown
+  async getDetailedRevenue(): Promise<Array<{
+    orderId: string;
+    orderDate: Date | null;
+    customerId: string;
+    customerEmail: string;
+    customerName: string;
+    items: Array<{ productId: string; productName: string; quantity: number; price: number }>;
+    total: string;
+    status: string;
+  }>> {
+    const allOrders = await db.select().from(orders).orderBy(desc(orders.createdAt));
+    const customerIds = Array.from(new Set(allOrders.map(o => o.customerId)));
+    
+    const allCustomers = customerIds.length > 0 
+      ? await db.select().from(customers)
+      : [];
+    const allProducts = await db.select().from(products);
+    
+    const customerMap = new Map(allCustomers.map(c => [c.id, c]));
+    const productMap = new Map(allProducts.map(p => [p.id, p]));
+    
+    return allOrders.map(order => {
+      const customer = customerMap.get(order.customerId);
+      const orderItems = order.items as Array<{ id: string; quantity: number; price: number; nameEn?: string }>;
+      
+      return {
+        orderId: order.id,
+        orderDate: order.createdAt,
+        customerId: order.customerId,
+        customerEmail: customer?.email || 'Unknown',
+        customerName: customer?.name || 'Unknown',
+        items: Array.isArray(orderItems) ? orderItems.map(item => ({
+          productId: item.id,
+          productName: item.nameEn || productMap.get(item.id)?.nameEn || 'Unknown Product',
+          quantity: item.quantity || 1,
+          price: item.price || 0
+        })) : [],
+        total: order.total,
+        status: order.status || 'pending'
+      };
+    });
+  }
 }
 
 export const storage = new DatabaseStorage();
