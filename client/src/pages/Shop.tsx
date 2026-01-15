@@ -27,10 +27,8 @@ import type { Product } from "@shared/schema";
 
 const categories = [
   { slug: "notebooks", nameEn: "Notebooks", nameAr: "دفاتر" },
-  { slug: "pens", nameEn: "Pens & Pencils", nameAr: "أقلام" },
   { slug: "planners", nameEn: "Planners", nameAr: "مخططات" },
-  { slug: "art-supplies", nameEn: "Art Supplies", nameAr: "أدوات فنية" },
-  { slug: "office", nameEn: "Office Supplies", nameAr: "مستلزمات مكتبية" },
+  { slug: "new-offers", nameEn: "New Offers", nameAr: "عروض جديدة" },
   { slug: "digital", nameEn: "Digital Products", nameAr: "منتجات رقمية" },
 ];
 

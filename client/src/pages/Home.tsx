@@ -13,15 +13,12 @@ import { useLanguage } from "@/lib/i18n";
 import type { Product, Review } from "@shared/schema";
 
 import notebooksImg from "@assets/stock_images/colorful_notebooks_j_9a4c85bf.jpg";
-import pensImg from "@assets/stock_images/premium_pens_pencils_68590017.jpg";
 import plannersImg from "@assets/stock_images/planner_journal_diar_79a51bda.jpg";
-import artImg from "@assets/stock_images/art_supplies_markers_b8c05187.jpg";
 
 const defaultCategories = [
   { slug: "notebooks", nameEn: "Notebooks", nameAr: "دفاتر", image: notebooksImg },
-  { slug: "pens", nameEn: "Pens & Pencils", nameAr: "أقلام", image: pensImg },
   { slug: "planners", nameEn: "Planners", nameAr: "مخططات", image: plannersImg },
-  { slug: "art-supplies", nameEn: "Art Supplies", nameAr: "أدوات فنية", image: artImg },
+  { slug: "new-offers", nameEn: "New Offers", nameAr: "عروض جديدة", image: notebooksImg },
 ];
 
 export default function Home() {
