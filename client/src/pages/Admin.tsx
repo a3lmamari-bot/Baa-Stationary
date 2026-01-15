@@ -21,7 +21,10 @@ import {
   Mail,
   Phone,
   X,
-  Trash2
+  Trash2,
+  Layers,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -93,6 +96,17 @@ interface Product {
   featured: boolean | null;
 }
 
+interface Category {
+  id: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string | null;
+  descriptionAr: string | null;
+  image: string | null;
+  slug: string;
+  sortOrder: number | null;
+}
+
 export default function Admin() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
   const { language, t } = useLanguage();
@@ -133,6 +147,11 @@ export default function Admin() {
 
   const { data: allProducts, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: allCategories, isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
     enabled: isAuthenticated,
   });
 
@@ -222,6 +241,84 @@ export default function Admin() {
       });
     }
   });
+
+  const createCategoryMutation = useMutation({
+    mutationFn: async (data: { nameEn: string; nameAr: string; descriptionEn?: string; descriptionAr?: string; image?: string; slug: string }) => {
+      return apiRequest("POST", "/api/admin/categories", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: isRTL ? "تم إضافة الفئة" : "Category added" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في إضافة الفئة" : "Failed to add category", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const updateCategoryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<Category> }) => {
+      return apiRequest("PATCH", `/api/admin/categories/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: isRTL ? "تم تحديث الفئة" : "Category updated" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في تحديث الفئة" : "Failed to update category", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (categoryId: string) => {
+      return apiRequest("DELETE", `/api/admin/categories/${categoryId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: isRTL ? "تم حذف الفئة" : "Category deleted" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في حذف الفئة" : "Failed to delete category", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const reorderCategoriesMutation = useMutation({
+    mutationFn: async (orderedIds: string[]) => {
+      return apiRequest("POST", "/api/admin/categories/reorder", { orderedIds });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/categories"] });
+      toast({ title: isRTL ? "تم إعادة ترتيب الفئات" : "Categories reordered" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في إعادة الترتيب" : "Failed to reorder", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const moveCategoryUp = (index: number) => {
+    if (!allCategories || index === 0) return;
+    const newOrder = [...allCategories];
+    [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
+    reorderCategoriesMutation.mutate(newOrder.map(c => c.id));
+  };
+
+  const moveCategoryDown = (index: number) => {
+    if (!allCategories || index === allCategories.length - 1) return;
+    const newOrder = [...allCategories];
+    [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
+    reorderCategoriesMutation.mutate(newOrder.map(c => c.id));
+  };
 
   if (authLoading) {
     return (
@@ -400,6 +497,10 @@ export default function Admin() {
           <TabsTrigger value="products" data-testid="tab-products">
             <Package className="h-4 w-4 mr-2" />
             {isRTL ? "المنتجات" : "Products"}
+          </TabsTrigger>
+          <TabsTrigger value="categories" data-testid="tab-categories">
+            <Layers className="h-4 w-4 mr-2" />
+            {isRTL ? "الفئات" : "Categories"}
           </TabsTrigger>
         </TabsList>
 
@@ -1099,6 +1200,144 @@ export default function Admin() {
                   <Button onClick={() => setLocation("/admin/products/new")}>
                     <Plus className="h-4 w-4 mr-2" />
                     {isRTL ? "إضافة أول منتج" : "Add First Product"}
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="categories">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-4">
+              <div>
+                <CardTitle>{isRTL ? "إدارة الفئات" : "Category Management"}</CardTitle>
+                <CardDescription>
+                  {isRTL ? "إضافة وتعديل وحذف وترتيب الفئات" : "Add, edit, delete, and reorder categories"}
+                </CardDescription>
+              </div>
+              <Button 
+                onClick={() => {
+                  const nameEn = prompt(isRTL ? "اسم الفئة (إنجليزي):" : "Category name (English):");
+                  if (!nameEn) return;
+                  const nameAr = prompt(isRTL ? "اسم الفئة (عربي):" : "Category name (Arabic):");
+                  if (!nameAr) return;
+                  const slug = nameEn.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+                  createCategoryMutation.mutate({ nameEn, nameAr, slug });
+                }}
+                disabled={createCategoryMutation.isPending}
+                data-testid="button-add-category"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                {isRTL ? "إضافة فئة" : "Add Category"}
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {categoriesLoading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-16" />
+                  ))}
+                </div>
+              ) : allCategories && allCategories.length > 0 ? (
+                <div className="space-y-2">
+                  {allCategories.map((category, index) => (
+                    <div
+                      key={category.id}
+                      className="flex items-center justify-between p-4 border rounded-lg flex-wrap gap-4"
+                      data-testid={`row-category-${category.id}`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="flex flex-col gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => moveCategoryUp(index)}
+                            disabled={index === 0 || reorderCategoriesMutation.isPending}
+                            data-testid={`button-move-up-${category.id}`}
+                          >
+                            <ChevronUp className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => moveCategoryDown(index)}
+                            disabled={index === allCategories.length - 1 || reorderCategoriesMutation.isPending}
+                            data-testid={`button-move-down-${category.id}`}
+                          >
+                            <ChevronDown className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div>
+                          <p className="font-medium">
+                            {isRTL ? category.nameAr : category.nameEn}
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {isRTL ? category.nameEn : category.nameAr} • /{category.slug}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="secondary">
+                          {allProducts?.filter(p => p.category === category.slug).length || 0} {isRTL ? "منتج" : "products"}
+                        </Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            const nameEn = prompt(isRTL ? "اسم الفئة (إنجليزي):" : "Category name (English):", category.nameEn);
+                            if (!nameEn) return;
+                            const nameAr = prompt(isRTL ? "اسم الفئة (عربي):" : "Category name (Arabic):", category.nameAr);
+                            if (!nameAr) return;
+                            updateCategoryMutation.mutate({ id: category.id, data: { nameEn, nameAr } });
+                          }}
+                          disabled={updateCategoryMutation.isPending}
+                          data-testid={`button-edit-category-${category.id}`}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => {
+                            const productCount = allProducts?.filter(p => p.category === category.slug).length || 0;
+                            const confirmMsg = productCount > 0 
+                              ? (isRTL 
+                                ? `هذه الفئة تحتوي على ${productCount} منتج. هل أنت متأكد من الحذف؟` 
+                                : `This category has ${productCount} products. Are you sure you want to delete?`)
+                              : (isRTL ? "هل أنت متأكد من حذف هذه الفئة؟" : "Are you sure you want to delete this category?");
+                            if (window.confirm(confirmMsg)) {
+                              deleteCategoryMutation.mutate(category.id);
+                            }
+                          }}
+                          disabled={deleteCategoryMutation.isPending}
+                          data-testid={`button-delete-category-${category.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground mb-4">
+                    {isRTL ? "لا توجد فئات" : "No categories found"}
+                  </p>
+                  <Button 
+                    onClick={() => {
+                      const nameEn = prompt(isRTL ? "اسم الفئة (إنجليزي):" : "Category name (English):");
+                      if (!nameEn) return;
+                      const nameAr = prompt(isRTL ? "اسم الفئة (عربي):" : "Category name (Arabic):");
+                      if (!nameAr) return;
+                      const slug = nameEn.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+                      createCategoryMutation.mutate({ nameEn, nameAr, slug });
+                    }}
+                    disabled={createCategoryMutation.isPending}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    {isRTL ? "إضافة أول فئة" : "Add First Category"}
                   </Button>
                 </div>
               )}
