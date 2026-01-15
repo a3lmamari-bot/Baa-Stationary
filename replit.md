@@ -1,0 +1,100 @@
+# Baa Stationary | قرطاسية باء
+
+**Slogan:** Not just stationery. A lifestyle that inspires | ليست مجرد قرطاسية، بل أسلوب حياة مُلهم
+
+## Project Overview
+A bilingual (Arabic/English) premium stationery eShop built with React, Express, and PostgreSQL. Features include multi-currency support, weight-based international shipping, product variants, and a 5-star review system.
+
+## Tech Stack
+- **Frontend:** React 19, Wouter (routing), TanStack Query, Tailwind CSS, Shadcn UI
+- **Backend:** Express.js, Drizzle ORM
+- **Database:** PostgreSQL (Neon-backed)
+- **Payment:** Stripe integration ready
+
+## Project Structure
+```
+├── client/
+│   ├── src/
+│   │   ├── components/     # Reusable UI components
+│   │   │   ├── Header.tsx          # Navigation with language/currency/theme switchers
+│   │   │   ├── Hero.tsx            # Homepage hero section
+│   │   │   ├── ProductCard.tsx     # Product display card
+│   │   │   ├── CategoryCard.tsx    # Category display card
+│   │   │   ├── CartDrawer.tsx      # Shopping cart drawer
+│   │   │   ├── Footer.tsx          # Site footer
+│   │   │   ├── StarRating.tsx      # Rating component
+│   │   │   ├── ReviewCard.tsx      # Review display
+│   │   │   ├── ReviewForm.tsx      # Review submission form
+│   │   │   ├── FeaturedBanner.tsx  # Featured products carousel
+│   │   │   ├── ValueProps.tsx      # Value propositions section
+│   │   │   └── EmailRegistration.tsx # Customer registration dialog
+│   │   ├── lib/
+│   │   │   ├── i18n.tsx      # Internationalization (Arabic/English)
+│   │   │   ├── currency.tsx  # Multi-currency support (12 currencies)
+│   │   │   ├── cart.tsx      # Cart state management
+│   │   │   └── theme.tsx     # Dark/light theme toggle
+│   │   ├── pages/
+│   │   │   ├── Home.tsx      # Homepage
+│   │   │   ├── Shop.tsx      # Product listing with filters
+│   │   │   ├── ProductDetail.tsx   # Product details
+│   │   │   ├── Categories.tsx      # Category listing
+│   │   │   └── Checkout.tsx        # Checkout flow
+│   │   └── App.tsx           # Main app component with routing
+├── server/
+│   ├── routes.ts     # API endpoints
+│   ├── storage.ts    # Database operations (DatabaseStorage class)
+│   ├── seed.ts       # Sample data seeder
+│   └── db.ts         # Database connection
+└── shared/
+    └── schema.ts     # Drizzle schema with all tables
+```
+
+## Key Features
+1. **Bilingual Support (Arabic/English)** - Full RTL support with document dir switching
+2. **Multi-Currency** - 12 currencies including SAR, AED, KWD, USD, EUR, etc.
+3. **Product Variants** - Color options for products
+4. **Weight-Based Shipping** - International shipping rates by country
+5. **Review System** - 5-star ratings with featured reviews on homepage
+6. **Email Registration** - Required before checkout
+7. **Dark/Light Theme** - Persistent theme preference
+8. **Responsive Design** - Mobile-first approach
+
+## Database Schema
+- `customers` - Email registration, preferences
+- `products` - Bilingual names/descriptions, variants, pricing
+- `categories` - Product categories
+- `reviews` - 5-star ratings with approval workflow
+- `orders` - Order management
+- `shippingRates` - Country-based shipping costs
+- `currencies` - Exchange rates
+
+## Brand Colors
+- **Primary (Teal):** #20A89C - HSL: 174 70% 40%
+- **Accent (Orange):** #FF6B35 - HSL: 20 85% 55%
+- **Cream:** #F5E6D3 - Used in background tones
+
+## API Endpoints
+- `GET /api/products` - All products
+- `GET /api/products/featured` - Featured products
+- `GET /api/products/:id` - Single product
+- `GET /api/categories` - All categories
+- `GET /api/reviews/featured` - Random approved reviews
+- `GET /api/reviews/:productId` - Reviews for a product
+- `POST /api/reviews` - Submit review
+- `POST /api/customers/register` - Customer registration
+- `POST /api/checkout` - Create order
+- `GET /api/shipping-rates` - All shipping rates
+
+## Development
+- Run `npm run dev` to start the development server
+- Database: `npm run db:push` to sync schema
+- Seed data: `npx tsx server/seed.ts`
+
+## Recent Changes
+- January 15, 2026: Initial implementation of Baa Stationary eShop
+  - Complete bilingual support with RTL
+  - Multi-currency support (12 currencies)
+  - Product catalog with 8 sample products
+  - Cart and checkout flow
+  - Review system with sample reviews
+  - Dark/light theme support

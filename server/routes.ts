@@ -1,16 +1,323 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertCustomerSchema, insertProductSchema, insertReviewSchema } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
-
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  
+  // ============ CUSTOMERS ============
+  
+  // Register customer (email required before purchase)
+  app.post("/api/customers/register", async (req, res) => {
+    try {
+      const { email, name, phone, preferredLanguage } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: "Email is required" });
+      }
+      
+      // Check if customer already exists
+      let customer = await storage.getCustomerByEmail(email);
+      
+      if (customer) {
+        return res.json({ customerId: customer.id, existing: true });
+      }
+      
+      // Create new customer
+      customer = await storage.createCustomer({
+        email,
+        name: name || null,
+        phone: phone || null,
+        preferredLanguage: preferredLanguage || "en",
+        country: null,
+        stripeCustomerId: null,
+      });
+      
+      res.json({ customerId: customer.id, existing: false });
+    } catch (error) {
+      console.error("Customer registration error:", error);
+      res.status(500).json({ error: "Failed to register customer" });
+    }
+  });
+  
+  // Get customer by ID
+  app.get("/api/customers/:id", async (req, res) => {
+    try {
+      const customer = await storage.getCustomer(req.params.id);
+      if (!customer) {
+        return res.status(404).json({ error: "Customer not found" });
+      }
+      res.json(customer);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get customer" });
+    }
+  });
+  
+  // ============ PRODUCTS ============
+  
+  // Get all products
+  app.get("/api/products", async (req, res) => {
+    try {
+      const allProducts = await storage.getAllProducts();
+      res.json(allProducts);
+    } catch (error) {
+      console.error("Get products error:", error);
+      res.status(500).json({ error: "Failed to get products" });
+    }
+  });
+  
+  // Get featured products
+  app.get("/api/products/featured", async (req, res) => {
+    try {
+      const featured = await storage.getFeaturedProducts();
+      res.json(featured);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get featured products" });
+    }
+  });
+  
+  // Get related products by category
+  app.get("/api/products/related/:category", async (req, res) => {
+    try {
+      const related = await storage.getProductsByCategory(req.params.category);
+      res.json(related);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get related products" });
+    }
+  });
+  
+  // Get product by ID
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const product = await storage.getProduct(req.params.id);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get product" });
+    }
+  });
+  
+  // Create product (admin)
+  app.post("/api/products", async (req, res) => {
+    try {
+      const parsed = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct(parsed);
+      res.json(product);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create product" });
+    }
+  });
+  
+  // Update product (admin)
+  app.patch("/api/products/:id", async (req, res) => {
+    try {
+      const product = await storage.updateProduct(req.params.id, req.body);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+      res.json(product);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update product" });
+    }
+  });
+  
+  // Delete product (admin)
+  app.delete("/api/products/:id", async (req, res) => {
+    try {
+      await storage.deleteProduct(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete product" });
+    }
+  });
+  
+  // ============ CATEGORIES ============
+  
+  // Get all categories
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const allCategories = await storage.getAllCategories();
+      res.json(allCategories);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get categories" });
+    }
+  });
+  
+  // Get category by slug
+  app.get("/api/categories/:slug", async (req, res) => {
+    try {
+      const category = await storage.getCategoryBySlug(req.params.slug);
+      if (!category) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      res.json(category);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get category" });
+    }
+  });
+  
+  // ============ REVIEWS ============
+  
+  // Get featured reviews (random for homepage) - Must be before :productId route
+  app.get("/api/reviews/featured", async (req, res) => {
+    try {
+      const featured = await storage.getFeaturedReviews();
+      res.json(featured);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get featured reviews" });
+    }
+  });
+  
+  // Get reviews for a product
+  app.get("/api/reviews/:productId", async (req, res) => {
+    try {
+      const productReviews = await storage.getReviewsByProduct(req.params.productId);
+      res.json(productReviews);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get reviews" });
+    }
+  });
+  
+  // Create review
+  app.post("/api/reviews", async (req, res) => {
+    try {
+      const { productId, customerId, customerName, rating, comment } = req.body;
+      
+      if (!productId || !customerName || !rating) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      
+      const review = await storage.createReview({
+        productId,
+        customerId: customerId || null,
+        customerName,
+        rating: parseInt(rating),
+        comment: comment || null,
+      });
+      
+      res.json(review);
+    } catch (error) {
+      console.error("Create review error:", error);
+      res.status(500).json({ error: "Failed to create review" });
+    }
+  });
+  
+  // Get product rating
+  app.get("/api/products/:id/rating", async (req, res) => {
+    try {
+      const rating = await storage.getProductAverageRating(req.params.id);
+      res.json(rating);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get rating" });
+    }
+  });
+  
+  // ============ CHECKOUT ============
+  
+  app.post("/api/checkout", async (req, res) => {
+    try {
+      const { customerId, items, subtotal, shippingCost, total, shippingAddress, customerNote } = req.body;
+      
+      if (!customerId || !items || items.length === 0) {
+        return res.status(400).json({ error: "Invalid checkout data" });
+      }
+      
+      // Create order
+      const order = await storage.createOrder({
+        customerId,
+        items,
+        subtotal,
+        shippingCost,
+        total,
+        currency: "USD",
+        status: "pending",
+        shippingAddress,
+        customerNote: customerNote || null,
+        stripePaymentIntentId: null,
+      });
+      
+      // In a real implementation, we would create a Stripe checkout session here
+      // For now, return the order ID
+      res.json({ orderId: order.id });
+    } catch (error) {
+      console.error("Checkout error:", error);
+      res.status(500).json({ error: "Checkout failed" });
+    }
+  });
+  
+  // ============ SHIPPING ============
+  
+  // Get shipping rates
+  app.get("/api/shipping-rates", async (req, res) => {
+    try {
+      const rates = await storage.getAllShippingRates();
+      res.json(rates);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get shipping rates" });
+    }
+  });
+  
+  // Calculate shipping
+  app.post("/api/calculate-shipping", async (req, res) => {
+    try {
+      const { countryCode, weight } = req.body;
+      
+      const rate = await storage.getShippingRate(countryCode);
+      if (!rate) {
+        return res.status(404).json({ error: "Shipping not available to this country" });
+      }
+      
+      const shippingCost = parseFloat(rate.baseRate) + (weight * parseFloat(rate.perKgRate));
+      res.json({ cost: shippingCost, currency: rate.currency });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to calculate shipping" });
+    }
+  });
+  
+  // ============ CURRENCIES ============
+  
+  app.get("/api/currencies", async (req, res) => {
+    try {
+      const allCurrencies = await storage.getAllCurrencies();
+      res.json(allCurrencies);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get currencies" });
+    }
+  });
+  
+  // ============ ORDERS ============
+  
+  // Get order by ID
+  app.get("/api/orders/:id", async (req, res) => {
+    try {
+      const order = await storage.getOrder(req.params.id);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+      res.json(order);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get order" });
+    }
+  });
+  
+  // Get orders by customer
+  app.get("/api/customers/:customerId/orders", async (req, res) => {
+    try {
+      const customerOrders = await storage.getOrdersByCustomer(req.params.customerId);
+      res.json(customerOrders);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get orders" });
+    }
+  });
 
   return httpServer;
 }
