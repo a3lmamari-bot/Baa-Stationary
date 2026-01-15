@@ -65,8 +65,9 @@ export type Category = typeof categories.$inferSelect;
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   productId: varchar("product_id").notNull().references(() => products.id),
-  customerId: varchar("customer_id").references(() => customers.id),
+  customerId: varchar("customer_id").notNull().references(() => customers.id),
   customerName: text("customer_name").notNull(),
+  customerEmail: text("customer_email").notNull(),
   rating: integer("rating").notNull(),
   comment: text("comment"),
   approved: boolean("approved").default(false),

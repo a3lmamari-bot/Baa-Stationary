@@ -29,23 +29,33 @@ export function ReviewCard({ review, showProductName, productName }: ReviewCardP
     return d.toLocaleDateString();
   };
 
+  const maskEmail = (email: string) => {
+    if (!email) return "";
+    const [localPart, domain] = email.split("@");
+    if (!domain) return email;
+    if (localPart.length <= 2) {
+      return `${localPart[0]}***@${domain}`;
+    }
+    return `${localPart.slice(0, 2)}***@${domain}`;
+  };
+
   return (
     <Card className="border-card-border" data-testid={`card-review-${review.id}`}>
       <CardContent className="p-4">
         <div className="flex items-start gap-4">
           <Avatar className="h-10 w-10">
             <AvatarFallback className="bg-primary/10 text-primary">
-              {getInitials(review.customerName)}
+              {getInitials(review.customerName || review.customerEmail?.split("@")[0] || "U")}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="font-medium text-sm">{review.customerName}</span>
-              {review.customerId && (
-                <Badge variant="secondary" className="text-xs">
-                  {t("reviews.verified")}
-                </Badge>
-              )}
+              <span className="font-medium text-sm">
+                {review.customerEmail ? maskEmail(review.customerEmail) : review.customerName}
+              </span>
+              <Badge variant="secondary" className="text-xs">
+                {t("reviews.verified")}
+              </Badge>
             </div>
             <div className="flex items-center gap-2 mb-2">
               <StarRating rating={review.rating} size="sm" />

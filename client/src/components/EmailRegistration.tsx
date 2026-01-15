@@ -64,6 +64,9 @@ export function EmailRegistration({ open, onOpenChange, onSuccess }: EmailRegist
       if (result.customerId) {
         localStorage.setItem("customerId", result.customerId);
         localStorage.setItem("customerEmail", data.email);
+        if (data.name) {
+          localStorage.setItem("customerName", data.name);
+        }
         onSuccess(result.customerId, data.email);
         onOpenChange(false);
         toast({
