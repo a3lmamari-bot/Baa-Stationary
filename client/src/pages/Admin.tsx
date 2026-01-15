@@ -14,7 +14,8 @@ import {
   TrendingUp,
   Shield,
   ShieldOff,
-  BarChart3
+  BarChart3,
+  Star
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -145,6 +146,23 @@ export default function Admin() {
     onError: () => {
       toast({ 
         title: isRTL ? "فشل في تحديث المخزون" : "Failed to update stock", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: async ({ productId, featured }: { productId: string; featured: boolean }) => {
+      return apiRequest("PATCH", `/api/admin/products/${productId}`, { featured });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products/featured"] });
+      toast({ title: isRTL ? "تم تحديث حالة المميز" : "Featured status updated" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في تحديث المميز" : "Failed to update featured", 
         variant: "destructive" 
       });
     }
@@ -588,7 +606,7 @@ export default function Admin() {
                           ${parseFloat(product.price).toFixed(2)} • {product.category}
                         </p>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Badge 
                           variant={product.inStock ? "default" : "destructive"}
                           className="gap-1"
@@ -598,6 +616,12 @@ export default function Admin() {
                             : (isRTL ? "نفذ المخزون" : "Out of Stock")
                           }
                         </Badge>
+                        {product.featured && (
+                          <Badge variant="secondary" className="gap-1">
+                            <Star className="h-3 w-3" />
+                            {isRTL ? "مميز" : "Featured"}
+                          </Badge>
+                        )}
                         <Button
                           size="sm"
                           variant={product.inStock ? "destructive" : "default"}
@@ -609,8 +633,24 @@ export default function Admin() {
                           data-testid={`button-toggle-stock-${product.id}`}
                         >
                           {product.inStock 
-                            ? (isRTL ? "إخراج من المخزون" : "Mark Out of Stock")
-                            : (isRTL ? "إضافة للمخزون" : "Mark In Stock")
+                            ? (isRTL ? "إخراج من المخزون" : "Out of Stock")
+                            : (isRTL ? "إضافة للمخزون" : "In Stock")
+                          }
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={product.featured ? "outline" : "secondary"}
+                          onClick={() => toggleFeaturedMutation.mutate({ 
+                            productId: product.id, 
+                            featured: !product.featured 
+                          })}
+                          disabled={toggleFeaturedMutation.isPending}
+                          data-testid={`button-toggle-featured-${product.id}`}
+                        >
+                          <Star className={`h-4 w-4 ${product.featured ? "fill-current" : ""}`} />
+                          {product.featured 
+                            ? (isRTL ? "إلغاء التمييز" : "Unfeature")
+                            : (isRTL ? "تمييز" : "Feature")
                           }
                         </Button>
                       </div>
