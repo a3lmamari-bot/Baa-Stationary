@@ -443,6 +443,16 @@ export async function registerRoutes(
     }
   });
 
+  // Reset all sales/orders (admin)
+  app.delete("/api/admin/orders", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteAllOrders();
+      res.json({ success: true, message: "All orders deleted" });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete all orders" });
+    }
+  });
+
   // Delete customer (admin)
   app.delete("/api/admin/customers/:id", isAuthenticated, isAdmin, async (req, res) => {
     try {

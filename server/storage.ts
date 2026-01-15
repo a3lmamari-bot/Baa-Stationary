@@ -61,6 +61,7 @@ export interface IStorage {
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
   deleteOrder(id: string): Promise<void>;
+  deleteAllOrders(): Promise<void>;
   
   // Customers (additional)
   deleteCustomer(id: string): Promise<void>;
@@ -319,6 +320,10 @@ export class DatabaseStorage implements IStorage {
 
   async deleteOrder(id: string): Promise<void> {
     await db.delete(orders).where(eq(orders.id, id));
+  }
+
+  async deleteAllOrders(): Promise<void> {
+    await db.delete(orders);
   }
 
   async deleteCustomer(id: string): Promise<void> {

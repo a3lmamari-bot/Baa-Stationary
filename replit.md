@@ -105,6 +105,7 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - `GET /api/admin/revenue-detailed` - Detailed revenue breakdown
 - `PATCH /api/admin/orders/:id/status` - Update order status
 - `DELETE /api/admin/orders/:id` - Delete order
+- `DELETE /api/admin/orders` - Reset all sales/orders
 - `GET /api/admin/users` - All users
 - `DELETE /api/admin/customers/:id` - Delete customer
 - `PATCH /api/admin/users/:id/toggle-admin` - Toggle admin status
@@ -123,6 +124,15 @@ A bilingual (Arabic/English) premium stationery eShop built with React, Express,
 - Seed data: `npx tsx server/seed.ts`
 
 ## Recent Changes
+- January 15, 2026: Added PayPal Payment and Sales Reset Controls
+  - Dual payment methods: PayPal and Credit/Debit Card (Visa/Mastercard via Stripe)
+  - Payment method selection UI with radio buttons and brand logos
+  - PayPal integration optional - app works without PayPal credentials
+  - Added "Reset All Sales" button in Orders tab to zero out all orders
+  - Individual order and customer delete buttons with confirmation
+  - Added GET /api/payment-methods and DELETE /api/admin/orders endpoints
+  - PayPal routes: /api/paypal/setup, /api/paypal/order, /api/paypal/order/:id/capture
+
 - January 15, 2026: Added Best Sellers Section and Admin Search
   - New best sellers section on homepage based on actual purchase data
   - Analyzes order items to calculate top-selling products

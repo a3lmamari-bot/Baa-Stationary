@@ -345,6 +345,26 @@ export default function Admin() {
     }
   });
 
+  const resetAllSalesMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("DELETE", `/api/admin/orders`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders-detailed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/revenue-detailed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/product-sales"] });
+      toast({ title: isRTL ? "تم تصفير المبيعات" : "All sales reset" });
+    },
+    onError: () => {
+      toast({ 
+        title: isRTL ? "فشل في تصفير المبيعات" : "Failed to reset sales", 
+        variant: "destructive" 
+      });
+    }
+  });
+
   const deleteCustomerMutation = useMutation({
     mutationFn: async (customerId: string) => {
       return apiRequest("DELETE", `/api/admin/customers/${customerId}`);
@@ -697,11 +717,30 @@ export default function Admin() {
 
         <TabsContent value="orders">
           <Card>
-            <CardHeader>
-              <CardTitle>{isRTL ? "جميع الطلبات" : "All Orders"}</CardTitle>
-              <CardDescription>
-                {isRTL ? "إدارة وتتبع جميع الطلبات مع بيانات العملاء" : "Manage and track all orders with customer details"}
-              </CardDescription>
+            <CardHeader className="flex flex-row items-start justify-between gap-4 flex-wrap">
+              <div>
+                <CardTitle>{isRTL ? "جميع الطلبات" : "All Orders"}</CardTitle>
+                <CardDescription>
+                  {isRTL ? "إدارة وتتبع جميع الطلبات مع بيانات العملاء" : "Manage and track all orders with customer details"}
+                </CardDescription>
+              </div>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  if (confirm(isRTL 
+                    ? "هل أنت متأكد؟ سيتم حذف جميع الطلبات والمبيعات نهائياً!" 
+                    : "Are you sure? This will permanently delete ALL orders and sales!"
+                  )) {
+                    resetAllSalesMutation.mutate();
+                  }
+                }}
+                disabled={resetAllSalesMutation.isPending || !allOrders?.length}
+                data-testid="button-reset-all-sales"
+              >
+                <Trash2 className="h-4 w-4 ltr:mr-2 rtl:ml-2" />
+                {isRTL ? "تصفير المبيعات" : "Reset All Sales"}
+              </Button>
             </CardHeader>
             <CardContent>
               {ordersLoading ? (
